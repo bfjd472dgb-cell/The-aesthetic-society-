@@ -36,8 +36,8 @@
       <button id="btn-import" class="btn">+ Add clips</button>
       <button id="btn-export" class="btn btn-primary" disabled>Export</button>
     </div>
-    <input type="file" id="file-clips" accept="video/*,image/*" multiple hidden>
-    <input type="file" id="file-music" accept="audio/*" hidden>
+    <input type="file" id="file-clips" class="file-proxy" accept="video/*,image/*" multiple tabindex="-1" aria-hidden="true">
+    <input type="file" id="file-music" class="file-proxy" accept="audio/*" tabindex="-1" aria-hidden="true">
   </header>
 
   <main class="workspace">

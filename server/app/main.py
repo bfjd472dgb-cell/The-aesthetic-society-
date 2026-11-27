@@ -179,7 +179,7 @@ class ClipIn(BaseModel):
 
 @app.post("/api/jobs/{job_id}/clips", dependencies=[Depends(auth)])
 def add_clip(job_id: str, body: ClipIn) -> dict[str, Any]:
-    ext = Path(body.name).suffix.lower()
+    ext = Path(body.name).suffix.lower() or ".mov"  # iPhone sometimes sends no extension
     if ext not in VIDEO_EXT:
         raise HTTPException(400, f"{body.name}: unsupported file type. Use MOV or MP4 from your iPhone.")
     if body.size > settings.max_clip_bytes:

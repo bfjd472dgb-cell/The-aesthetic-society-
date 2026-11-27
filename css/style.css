@@ -60,6 +60,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button, a, input, select, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 [hidden] { display: none !important; }
+/* rendered (not display:none) so iOS Safari reliably opens the Photos picker when it's triggered */
+.file-proxy { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* ---------- top bar ---------- */
 .topbar {

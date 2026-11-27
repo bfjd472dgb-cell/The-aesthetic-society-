@@ -32,10 +32,18 @@ body.studio { display: block; height: auto; min-height: 100vh; min-height: 100dv
 .radio-list small { display: block; color: var(--ink-soft); }
 
 .clip-list { display: grid; gap: 8px; margin-top: 10px; }
-.clip-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.clip-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.clip-row .t { grid-row: 1 / span 2; width: 48px; height: 48px; border-radius: 8px; background: #1a1715 center / cover no-repeat; }
+.clip-row .n { grid-column: 2; }
+.clip-row .r { grid-column: 3; grid-row: 1; }
+.clip-row .m:not(.r) { grid-column: 2 / -1; }
+.clip-row .warn { color: #a14a3f; }
+/* the real file input covers the button invisibly, so the tap opens iOS's Photos sheet directly */
+.picker { position: relative; overflow: hidden; cursor: pointer; text-align: center; }
+.picker input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .clip-row .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .clip-row .m { font-size: 12px; color: var(--ink-soft); }
-.clip-row .bar { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.clip-row .bar { grid-column: 1 / -1; margin-top: 6px; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .clip-row .bar > div { height: 100%; width: 0; background: var(--gold, var(--accent)); transition: width .2s; }
 
 .big-progress { height: 10px; border-radius: 10px; background: var(--surface-2); overflow: hidden; margin: 16px 0 8px; }
