@@ -30,6 +30,8 @@ primary_region = "lhr"
   destination = "/data"
   initial_size = "20gb"
 
+# Dedicated CPUs: shared CPUs are throttled during long renders. The machine stops when idle,
+# so you only pay for minutes spent analysing and rendering.
 [[vm]]
-  size = "shared-cpu-4x"
-  memory = "4gb"
+  size = "performance-4x"
+  memory = "8gb"

@@ -53,12 +53,15 @@ def chunk_words(words: list[dict[str, Any]], max_words: int, max_seconds: float)
     return merged
 
 
-def build_ass(plan: EditPlan, profile: dict[str, Any], words: list[dict[str, Any]], duration: float) -> str:
-    ty, col, cap = profile.get("typography", {}), profile.get("colours", {}), profile.get("captions", {})
+def build_ass(plan: EditPlan, profile: dict[str, Any], words: list[dict[str, Any]], duration: float,
+              style: dict[str, Any] | None = None) -> str:
+    """style: per-content-type caption overrides (karaoke, size, position_y, max_words)."""
+    ty, col = profile.get("typography", {}), profile.get("colours", {})
+    cap = {**profile.get("captions", {}), **(style or {})}
     ivory = col.get("caption", "#FFFFFF")
     unspoken = ass_colour(ivory, col.get("caption_unspoken_alpha", 0.45))
     shadow = ass_colour(col.get("shadow", "#000000"), 0.45)
-    cap_font, cap_size = ty.get("caption_font", "Inter"), ty.get("caption_size", 58)
+    cap_font, cap_size = ty.get("caption_font", "Inter"), cap.get("size", ty.get("caption_size", 58))
     title_font, title_size = ty.get("title_font", "Playfair Display"), ty.get("title_size", 92)
     label_font, label_size = ty.get("label_font", "Inter"), ty.get("label_size", 40)
     margin_v = round(PLAY_H * (1 - cap.get("position_y", 0.7)))

@@ -5,70 +5,383 @@
   "description": "Luxury editorial medical-education brand: champagne, taupe, cream, black and gold.",
   "audience": "public_marketing",
   "content_types": {
-    "educational": {
-      "label": "Educational video",
-      "style": "Clinical, clean and informative. Calm pacing; let explanations breathe.",
+    "educational_talking_head": {
+      "label": "Educational talking-to-camera",
+      "style": "Clinical, clean and informative. The presenter's authority leads; every cut earns its place. Calm confidence, never rushed.",
       "grade": "clinical_clean",
-      "pace": "measured",
-      "default_duration": 45
+      "default_duration": 45,
+      "pacing": {
+        "max_pause": 0.38,
+        "lead_in": 0.08,
+        "tail": 0.14,
+        "jumpcut_punch": true,
+        "dissolve_seconds": 0.45
+      },
+      "broll": "Cut away every 8–12 s when relevant footage exists (anatomy models, notes, training room, hands) to illustrate the point being made, 2–3 s each.",
+      "zoom": "Punch-in on the key sentence or statistic; otherwise steady framing. Jump cuts are disguised automatically.",
+      "transitions": "Straight cuts. At most one dissolve between major sections.",
+      "captions": {
+        "karaoke": true,
+        "size": 58,
+        "max_words": 5
+      },
+      "music": "Minimal ambient or soft piano, low under speech; or none.",
+      "structure": "Hook question or bold statement → context → 2–3 clear teaching points → why it matters for patient safety → one CTA."
     },
-    "course_promotion": {
-      "label": "Course promotion",
-      "style": "Premium, aspirational and editorial. Strong hook, one clear CTA, no hard sell.",
-      "grade": "society_editorial",
-      "pace": "brisk",
-      "default_duration": 30
+    "cinematic_clinic": {
+      "label": "Cinematic clinic content",
+      "style": "Luxury, cinematic and calm. The academy clinic and training spaces as a premium environment: light, textures, hands, instruments, consultation setting. Never patients.",
+      "grade": "cinematic_clinic",
+      "default_duration": 20,
+      "pacing": {
+        "max_pause": 0.6,
+        "lead_in": 0.15,
+        "tail": 0.25,
+        "jumpcut_punch": false,
+        "dissolve_seconds": 0.6
+      },
+      "broll": "This style is mostly B-roll: hold each shot 2–4 s, sequence wide → medium → detail.",
+      "zoom": "Slow push-ins on hero shots; no punch-ins.",
+      "transitions": "Dissolves between shots or sections; cuts on movement. No dips unless opening/closing.",
+      "captions": {
+        "karaoke": false,
+        "size": 50,
+        "max_words": 6
+      },
+      "music": "Music-led: soft cinematic strings or understated modern electronic.",
+      "structure": "Establishing shot → details → human moment (staff/presenter only) → brand line or CTA."
+    },
+    "promotional_reel": {
+      "label": "Promotional Reel",
+      "style": "Premium, aspirational and editorial. Confident energy without hard selling. Purposeful rhythm.",
+      "grade": "promo_editorial",
+      "default_duration": 30,
+      "pacing": {
+        "max_pause": 0.3,
+        "lead_in": 0.06,
+        "tail": 0.1,
+        "jumpcut_punch": true,
+        "dissolve_seconds": 0.45
+      },
+      "broll": "Cut away often (every 4–7 s) to training, environment and detail shots; keep the speaker for key promises.",
+      "zoom": "Punch-ins on benefit lines; slow push on the opening and closing shots.",
+      "transitions": "Cuts on rhythm. Up to two cream flashes between sections. No more.",
+      "captions": {
+        "karaoke": true,
+        "size": 60,
+        "max_words": 4
+      },
+      "music": "Understated modern electronic or uplifting piano; supports pace.",
+      "structure": "Hook in under 2 s → the problem or aspiration → what the course/academy offers (only stated facts) → why trust us → one CTA."
     },
     "launch_campaign": {
       "label": "Launch campaign",
-      "style": "Premium and anticipatory. Elegant title card, confident delivery, waitlist-style CTA.",
+      "style": "Anticipatory and premium. An elegant reveal, confident delivery and a single, clear next step (such as a waitlist).",
       "grade": "champagne",
-      "pace": "brisk",
-      "default_duration": 30
-    },
-    "talking_to_camera": {
-      "label": "Talking to camera",
-      "style": "Personal, confident and approachable. Tight cuts on pauses, no distracting graphics.",
-      "grade": "founder_cinematic",
-      "pace": "brisk",
-      "default_duration": 45
+      "default_duration": 30,
+      "pacing": {
+        "max_pause": 0.32,
+        "lead_in": 0.08,
+        "tail": 0.12,
+        "jumpcut_punch": true,
+        "dissolve_seconds": 0.5
+      },
+      "broll": "Tease with detail shots before revealing the speaker; cut away every 5–8 s.",
+      "zoom": "Slow push on the reveal; punch-in on the announcement line.",
+      "transitions": "Open with a dip from black; one cream flash at the reveal; otherwise cuts.",
+      "captions": {
+        "karaoke": true,
+        "size": 58,
+        "max_words": 4
+      },
+      "music": "Soft cinematic strings building gently.",
+      "structure": "Tease → reveal → what's launching (only stated facts) → one CTA (waitlist/follow)."
     },
     "behind_the_scenes": {
       "label": "Behind the scenes",
-      "style": "Authentic, documentary feel. Natural moments, light captions.",
+      "style": "Authentic, warm documentary. Real moments, natural sound, nothing staged-looking. Premium through restraint.",
       "grade": "documentary",
-      "pace": "measured",
-      "default_duration": 30
+      "default_duration": 30,
+      "pacing": {
+        "max_pause": 0.5,
+        "lead_in": 0.12,
+        "tail": 0.2,
+        "jumpcut_punch": false,
+        "dissolve_seconds": 0.45
+      },
+      "broll": "Mostly observational footage; let moments play 2–5 s.",
+      "zoom": "Rarely; an occasional slow push on a meaningful moment.",
+      "transitions": "Cuts; one dissolve for a passage of time.",
+      "captions": {
+        "karaoke": false,
+        "size": 54,
+        "max_words": 6
+      },
+      "music": "Light acoustic or warm piano.",
+      "structure": "Arrive → the work → a human moment → sign-off."
+    },
+    "personal_branding": {
+      "label": "Personal branding",
+      "style": "Personal, intimate storytelling from a founder. Warm, approachable and confident. The face and voice are the focus.",
+      "grade": "founder_portrait",
+      "default_duration": 45,
+      "pacing": {
+        "max_pause": 0.42,
+        "lead_in": 0.1,
+        "tail": 0.18,
+        "jumpcut_punch": true,
+        "dissolve_seconds": 0.55
+      },
+      "broll": "Sparingly, to illustrate the story (past roles, training room, details); 2–4 s.",
+      "zoom": "Slow push-ins on emotional or defining lines; occasional punch-in for emphasis.",
+      "transitions": "Cuts within a thought; dissolves between story beats.",
+      "captions": {
+        "karaoke": true,
+        "size": 56,
+        "max_words": 5
+      },
+      "music": "Warm piano, very low.",
+      "structure": "Personal hook → journey (only what is said on camera) → why the academy exists → invitation to follow."
     },
     "student_testimonial": {
       "label": "Student testimonial",
-      "style": "Authentic and documentary. Let the student speak; keep their own words; never add claims they did not make.",
+      "style": "Authentic documentary. The student's own words only — never add or imply claims they didn't make.",
       "grade": "documentary",
-      "pace": "measured",
-      "default_duration": 45
+      "default_duration": 45,
+      "pacing": {
+        "max_pause": 0.45,
+        "lead_in": 0.1,
+        "tail": 0.18,
+        "jumpcut_punch": true,
+        "dissolve_seconds": 0.45
+      },
+      "broll": "Training-day footage of the student (with their consent) to break up talking.",
+      "zoom": "Punch-ins on the strongest lines.",
+      "transitions": "Cuts; one dissolve at most.",
+      "captions": {
+        "karaoke": true,
+        "size": 56,
+        "max_words": 5
+      },
+      "music": "Light acoustic, very low.",
+      "structure": "Their best line first → their experience → what changed for them (their words) → soft CTA."
     },
     "training_video": {
       "label": "Training video",
-      "style": "Clear and authoritative. Clean framing, informative labels, steady pacing.",
+      "style": "Clear, structured and authoritative. Steady framing, informative labels, nothing flashy.",
       "grade": "clinical_clean",
-      "pace": "measured",
-      "default_duration": 60
+      "default_duration": 60,
+      "pacing": {
+        "max_pause": 0.45,
+        "lead_in": 0.1,
+        "tail": 0.16,
+        "jumpcut_punch": true,
+        "dissolve_seconds": 0.45
+      },
+      "broll": "Illustrative footage when it clarifies a step; labels for terminology.",
+      "zoom": "Punch-in on demonstrations of detail (hands/models only).",
+      "transitions": "Cuts; dips between numbered sections.",
+      "captions": {
+        "karaoke": false,
+        "size": 56,
+        "max_words": 6
+      },
+      "music": "None, or very low minimal ambient.",
+      "structure": "What you'll learn → steps in order → key safety point → recap."
     },
     "complications_education": {
       "label": "Complications education",
-      "style": "Serious, clear and authoritative. No music or very subtle music, no playful animation.",
+      "style": "Serious, clear and authoritative. Calm, precise, no playful energy, no hype.",
       "grade": "serious_clear",
-      "pace": "measured",
-      "default_duration": 60
+      "default_duration": 60,
+      "pacing": {
+        "max_pause": 0.45,
+        "lead_in": 0.1,
+        "tail": 0.16,
+        "jumpcut_punch": true,
+        "dissolve_seconds": 0.45
+      },
+      "broll": "Only neutral illustrative footage (anatomy models, presenter); never treatment imagery.",
+      "zoom": "Occasional punch-in for the critical point. No slow pushes.",
+      "transitions": "Cuts only.",
+      "captions": {
+        "karaoke": false,
+        "size": 56,
+        "max_words": 6
+      },
+      "music": "None.",
+      "structure": "Clear statement of the topic → what to recognise → what to do / escalate → professional responsibility."
     }
   },
   "grades": {
-    "society_editorial": { "label": "Society Editorial", "contrast": 0.96, "brightness": 0.01, "saturation": 0.95, "gamma": 1.0, "warmth": 0.18, "fade": 0.06, "vignette": 0.15, "grain": 0.05 },
-    "clinical_clean":    { "label": "Clinical Clean",    "contrast": 1.0,  "brightness": 0.015, "saturation": 0.97, "gamma": 1.0, "warmth": 0.04, "fade": 0.0,  "vignette": 0.05, "grain": 0.0 },
-    "founder_cinematic": { "label": "Founder Cinematic", "contrast": 0.97, "brightness": 0.0,  "saturation": 0.92, "gamma": 1.0, "warmth": 0.24, "fade": 0.1,  "vignette": 0.3,  "grain": 0.08 },
-    "serious_clear":     { "label": "Serious & Clear",   "contrast": 1.03, "brightness": 0.0,  "saturation": 0.86, "gamma": 1.0, "warmth": 0.0,  "fade": 0.03, "vignette": 0.2,  "grain": 0.03 },
-    "documentary":       { "label": "Documentary",       "contrast": 0.98, "brightness": 0.005,"saturation": 0.94, "gamma": 1.0, "warmth": 0.1,  "fade": 0.05, "vignette": 0.1,  "grain": 0.12 },
-    "champagne":         { "label": "Champagne",         "contrast": 0.95, "brightness": 0.02, "saturation": 0.95, "gamma": 1.0, "warmth": 0.34, "fade": 0.08, "vignette": 0.18, "grain": 0.05 }
+    "society_signature": {
+      "label": "Society Signature — warm, creamy neutral",
+      "warmth": 0.2,
+      "tint": 0.0,
+      "contrast": 0.12,
+      "black_lift": 0.035,
+      "highlight_rolloff": 0.72,
+      "white_cut": 0.015,
+      "exposure": 0.0,
+      "saturation": 0.93,
+      "vibrance_compress": 0.4,
+      "skin_saturation": 0.96,
+      "skin_protect": 0.9,
+      "skin_unify": 0.25,
+      "green_mute": 0.35,
+      "shadow_tint": 0.03,
+      "highlight_cream": 0.035,
+      "diffusion": 0.1,
+      "grain": 0.05,
+      "vignette": 0.14
+    },
+    "clinical_clean": {
+      "label": "Clinical Clean",
+      "warmth": 0.08,
+      "tint": 0.0,
+      "contrast": 0.1,
+      "black_lift": 0.015,
+      "highlight_rolloff": 0.78,
+      "white_cut": 0.015,
+      "exposure": 0.0,
+      "saturation": 0.96,
+      "vibrance_compress": 0.3,
+      "skin_saturation": 0.96,
+      "skin_protect": 0.9,
+      "skin_unify": 0.25,
+      "green_mute": 0.2,
+      "shadow_tint": 0.01,
+      "highlight_cream": 0.015,
+      "diffusion": 0.04,
+      "grain": 0.0,
+      "vignette": 0.05
+    },
+    "cinematic_clinic": {
+      "label": "Cinematic Clinic",
+      "warmth": 0.2,
+      "tint": 0.0,
+      "contrast": 0.18,
+      "black_lift": 0.03,
+      "highlight_rolloff": 0.7,
+      "white_cut": 0.015,
+      "exposure": 0.0,
+      "saturation": 0.9,
+      "vibrance_compress": 0.45,
+      "skin_saturation": 0.96,
+      "skin_protect": 0.9,
+      "skin_unify": 0.25,
+      "green_mute": 0.45,
+      "shadow_tint": 0.04,
+      "highlight_cream": 0.03,
+      "diffusion": 0.16,
+      "grain": 0.08,
+      "vignette": 0.24
+    },
+    "promo_editorial": {
+      "label": "Promo Editorial",
+      "warmth": 0.2,
+      "tint": 0.0,
+      "contrast": 0.16,
+      "black_lift": 0.03,
+      "highlight_rolloff": 0.72,
+      "white_cut": 0.015,
+      "exposure": 0.0,
+      "saturation": 0.95,
+      "vibrance_compress": 0.4,
+      "skin_saturation": 0.96,
+      "skin_protect": 0.9,
+      "skin_unify": 0.25,
+      "green_mute": 0.35,
+      "shadow_tint": 0.03,
+      "highlight_cream": 0.04,
+      "diffusion": 0.1,
+      "grain": 0.04,
+      "vignette": 0.16
+    },
+    "founder_portrait": {
+      "label": "Founder Portrait",
+      "warmth": 0.26,
+      "tint": 0.0,
+      "contrast": 0.1,
+      "black_lift": 0.04,
+      "highlight_rolloff": 0.7,
+      "white_cut": 0.015,
+      "exposure": 0.0,
+      "saturation": 0.94,
+      "vibrance_compress": 0.4,
+      "skin_saturation": 0.96,
+      "skin_protect": 0.9,
+      "skin_unify": 0.3,
+      "green_mute": 0.35,
+      "shadow_tint": 0.03,
+      "highlight_cream": 0.04,
+      "diffusion": 0.2,
+      "grain": 0.05,
+      "vignette": 0.18
+    },
+    "documentary": {
+      "label": "Documentary",
+      "warmth": 0.12,
+      "tint": 0.0,
+      "contrast": 0.1,
+      "black_lift": 0.04,
+      "highlight_rolloff": 0.75,
+      "white_cut": 0.015,
+      "exposure": 0.0,
+      "saturation": 0.92,
+      "vibrance_compress": 0.4,
+      "skin_saturation": 0.96,
+      "skin_protect": 0.9,
+      "skin_unify": 0.25,
+      "green_mute": 0.3,
+      "shadow_tint": 0.03,
+      "highlight_cream": 0.035,
+      "diffusion": 0.06,
+      "grain": 0.12,
+      "vignette": 0.1
+    },
+    "serious_clear": {
+      "label": "Serious & Clear",
+      "warmth": 0.03,
+      "tint": 0.0,
+      "contrast": 0.14,
+      "black_lift": 0.02,
+      "highlight_rolloff": 0.76,
+      "white_cut": 0.015,
+      "exposure": 0.0,
+      "saturation": 0.85,
+      "vibrance_compress": 0.35,
+      "skin_saturation": 0.96,
+      "skin_protect": 0.9,
+      "skin_unify": 0.25,
+      "green_mute": 0.35,
+      "shadow_tint": 0.01,
+      "highlight_cream": 0.01,
+      "diffusion": 0.03,
+      "grain": 0.03,
+      "vignette": 0.18
+    },
+    "champagne": {
+      "label": "Champagne",
+      "warmth": 0.32,
+      "tint": 0.0,
+      "contrast": 0.12,
+      "black_lift": 0.035,
+      "highlight_rolloff": 0.7,
+      "white_cut": 0.015,
+      "exposure": 0.0,
+      "saturation": 0.94,
+      "vibrance_compress": 0.4,
+      "skin_saturation": 0.96,
+      "skin_protect": 0.9,
+      "skin_unify": 0.25,
+      "green_mute": 0.35,
+      "shadow_tint": 0.03,
+      "highlight_cream": 0.05,
+      "diffusion": 0.16,
+      "grain": 0.05,
+      "vignette": 0.16
+    }
   },
   "typography": {
     "caption_font": "Inter",
@@ -102,18 +415,28 @@
     "position_y": 0.7,
     "karaoke": true
   },
-  "pacing": {
-    "measured": { "max_pause": 0.55, "lead_in": 0.12, "tail": 0.18 },
-    "brisk":    { "max_pause": 0.35, "lead_in": 0.08, "tail": 0.12 }
-  },
   "transitions": {
-    "allowed": ["cut", "fade"],
-    "fade_seconds": 0.2,
-    "guidance": "Mostly straight cuts. Use a soft fade only between distinct sections, at most two or three per video."
+    "allowed": [
+      "cut",
+      "dissolve",
+      "dip",
+      "flash"
+    ],
+    "guidance": "Mostly straight cuts. Each style lists the transitions it may use; never more than two or three non-cut transitions in a video. Luxury comes from restraint."
   },
-  "logo": { "position": "tr", "width": 0.16, "opacity": 0.92 },
+  "logo": {
+    "position": "tr",
+    "width": 0.16,
+    "opacity": 0.92
+  },
   "music": {
-    "moods": ["warm piano", "minimal ambient", "soft cinematic strings", "understated modern electronic", "light acoustic"],
+    "moods": [
+      "warm piano",
+      "minimal ambient",
+      "soft cinematic strings",
+      "understated modern electronic",
+      "light acoustic"
+    ],
     "avoid": "Busy beats, vocals that compete with speech, trending meme sounds, anything playful for clinical or complications content.",
     "volume": 0.16
   },
@@ -125,13 +448,38 @@
   ],
   "compliance": {
     "terms_review": [
-      { "pattern": "\\b(botox|botulinum|toxin|btx|azzalure|bocouture|dysport|xeomin)\\b", "issue": "Names a prescription-only medicine. Public-facing marketing must not promote POMs; frame as practitioner education and get advertising review." },
-      { "pattern": "\\b(guarantee[ds]?|guaranteed)\\b", "issue": "Guarantee language: never promise outcomes, careers or results." },
-      { "pattern": "(earn|earning|income|salary|six[- ]figure|£\\s?\\d)", "issue": "Earnings or money claim: never promise income or employment; verify any price before publishing." },
-      { "pattern": "\\b(accredit\\w*|cpd|certified|certificate|qualif\\w*)\\b", "issue": "Accreditation / qualification wording: verify it is accurate, and never imply a certificate gives legal eligibility to practise." },
-      { "pattern": "\\b(prescri\\w*)\\b", "issue": "Prescribing mentioned: prescribing support must never be presented as automatic or as allowing independent prescribing." },
-      { "pattern": "\\b(before\\s*(and|&)\\s*after|results)\\b", "issue": "Results / before-and-after reference: must not mislead; needs consent and advertising review." },
-      { "pattern": "\\b(anyone can|no experience needed|no qualifications)\\b", "issue": "Eligibility claim: interest in aesthetics is not eligibility for injectable training; never invent entry criteria." }
+      {
+        "pattern": "\\b(botox|botulinum|toxin|btx|azzalure|bocouture|dysport|xeomin)\\b",
+        "issue": "Names a prescription-only medicine. Public-facing marketing must not promote POMs; frame as practitioner education and get advertising review."
+      },
+      {
+        "pattern": "\\b(guarantee[ds]?|guaranteed)\\b",
+        "issue": "Guarantee language: never promise outcomes, careers or results."
+      },
+      {
+        "pattern": "(earn|earning|income|salary|six[- ]figure|£\\s?\\d)",
+        "issue": "Earnings or money claim: never promise income or employment; verify any price before publishing."
+      },
+      {
+        "pattern": "\\b(accredit\\w*|cpd|certified|certificate|qualif\\w*)\\b",
+        "issue": "Accreditation / qualification wording: verify it is accurate, and never imply a certificate gives legal eligibility to practise."
+      },
+      {
+        "pattern": "\\b(prescri\\w*)\\b",
+        "issue": "Prescribing mentioned: prescribing support must never be presented as automatic or as allowing independent prescribing."
+      },
+      {
+        "pattern": "\\b(before\\s*(and|&)\\s*after|results)\\b",
+        "issue": "Results / before-and-after reference: must not mislead; needs consent and advertising review."
+      },
+      {
+        "pattern": "\\b(anyone can|no experience needed|no qualifications)\\b",
+        "issue": "Eligibility claim: interest in aesthetics is not eligibility for injectable training; never invent entry criteria."
+      },
+      {
+        "pattern": "\\b(patient|client)s?\\s+(named|called)\\b|\\bdate of birth\\b|\\bnhs number\\b|\\bmedical history\\b",
+        "issue": "Possible personal or health information about a patient/client is spoken: remove it before publishing (UK GDPR special category data)."
+      }
     ],
     "rules": [
       "Never fabricate medical or clinical information, qualifications, credentials, prices, accreditation, certification, dates or entry requirements.",

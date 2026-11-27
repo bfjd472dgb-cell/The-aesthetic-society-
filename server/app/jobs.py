@@ -17,7 +17,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from . import budget, media, planner, profiles, render, timeline
+from . import budget, media, planner, profiles, render, style, timeline
+from . import grade as grading
 from .config import settings
 from .plan import EditPlan
 from .transcribe import transcribe, utterances
@@ -114,7 +115,45 @@ def save_music(tracks: list[dict[str, Any]]) -> None:
 
 # ------------------------------------------------------------------ worker
 def enqueue(job_id: str, action: str, **payload: Any) -> None:
+    # remembered on disk so an interrupted job resumes after a restart
+    update(job_id, pending={"action": action, "payload": payload})
     _queue.put((job_id, action, payload))
+
+
+_busy = threading.Event()
+
+
+def _keepalive() -> None:
+    """Fly.io stops idle machines based on web traffic. While a job is running, ping our own
+    public address so the machine isn't stopped mid-render (no-op when not on Fly)."""
+    import os
+    import urllib.request
+
+    app_name = os.environ.get("FLY_APP_NAME")
+    if not app_name:
+        return
+    url = f"https://{app_name}.fly.dev/healthz"
+    while True:
+        _busy.wait()
+        try:
+            urllib.request.urlopen(url, timeout=10).read()
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(30)
+
+
+def resume_pending() -> int:
+    n = 0
+    if settings.jobs_dir.exists():
+        for d in settings.jobs_dir.iterdir():
+            try:
+                j = load(d.name)
+            except (KeyError, json.JSONDecodeError):
+                continue
+            if j.get("pending") and j["status"] in ("queued", "processing", "exporting"):
+                _queue.put((j["id"], j["pending"]["action"], j["pending"].get("payload", {})))
+                n += 1
+    return n
 
 
 def _progress(job_id: str, stage: str, frac: float) -> None:
@@ -127,7 +166,7 @@ def _clip_context(job: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, 
     for c in job["clips"]:
         a = json.loads((d / "analysis" / f"{c['id']}.json").read_text())
         item = {"id": c["id"], "name": c["name"], "info": c["info"], "duration": c["info"]["duration"], "file": d / "clips" / c["file"],
-                "words": a["words"], "utterances": a["utterances"], "frames": a["frames"]}
+                "words": a["words"], "utterances": a["utterances"], "frames": a["frames"], "match": a.get("match")}
         ctx.append(item)
         by_id[c["id"]] = item
     return ctx, by_id
@@ -157,22 +196,25 @@ def analyse(job_id: str) -> None:
             fp = d / "analysis" / f"{c['id']}-{t:.1f}.jpg"
             media.extract_frame(src, c["info"], t, fp)
             frames.append({"t": t, "path": str(fp)})
-        out.write_text(json.dumps({"words": words, "utterances": utterances(words), "frames": frames}))
+        # measure exposure / white balance so shots from different light can be matched
+        match = grading.match_correction([grading.frame_stats(Path(f["path"])) for f in frames])
+        out.write_text(json.dumps({"words": words, "utterances": utterances(words), "frames": frames, "match": match}))
 
 
 def _build_and_render(job: dict[str, Any], plan: EditPlan, profile: dict[str, Any], quality: str,
-                      out: Path, stage: str, base: float, span: float) -> tuple[list[timeline.Piece], list[dict[str, Any]]]:
+                      out: Path, stage: str, base: float, span: float) -> tuple[list[timeline.Piece], list[dict[str, Any]], list[timeline.Cutaway]]:
     ctx, by_id = _clip_context(job)
     ct = profile["content_types"].get(plan.content_type, {})
-    pacing = profile.get("pacing", {}).get(ct.get("pace", "measured"), {})
+    pacing = {**ct.get("pacing", {}), "fps": settings.final_fps}
     pieces = timeline.build(plan, by_id, pacing, settings.max_output_seconds)
     if not pieces:
         raise planner.PlannerError("The plan didn't select any usable footage. Try rephrasing the request.")
+    cuts = timeline.cutaways(plan, pieces, by_id)
     words = timeline.output_words(pieces, plan.captions.corrections)
     logo = profiles.logo_path(profile["id"])
-    render.render(job_dir(job["id"]), pieces, plan, profile, by_id, words, out, quality=quality, logo=logo,
-                  progress=lambda f: _progress(job["id"], stage, base + span * f))
-    return pieces, words
+    render.render(job_dir(job["id"]), pieces, cuts, plan, profile, by_id, words, out, quality=quality, logo=logo,
+                  caption_style=ct.get("captions"), progress=lambda f: _progress(job["id"], stage, base + span * f))
+    return pieces, words, cuts
 
 
 def plan_and_draft(job_id: str, change_request: str = "") -> None:
@@ -193,7 +235,7 @@ def plan_and_draft(job_id: str, change_request: str = "") -> None:
     v = len(job["versions"])
     draft = job_dir(job_id) / "drafts" / f"v{v}.mp4"
     draft.parent.mkdir(exist_ok=True)
-    pieces, words = _build_and_render(job, plan, profile, "draft", draft, "Rendering the draft", 0.55, 0.4)
+    pieces, words, cuts = _build_and_render(job, plan, profile, "draft", draft, "Rendering the draft", 0.55, 0.4)
 
     spoken = timeline.spoken_text(pieces)
     plan.compliance_flags = [f for f in plan.compliance_flags if f.source != "rules"] + profiles.rule_flags(profile, plan, spoken)
@@ -209,7 +251,8 @@ def plan_and_draft(job_id: str, change_request: str = "") -> None:
         "version": v, "created": time.time(), "request": change_request or job["request"]["instruction"],
         "plan": plan.model_dump(), "duration": timeline.total_duration(pieces), "cost_usd": round(spent, 4),
         "cuts": [{"clip_id": p.clip_id, "src_start": p.src_start, "src_end": p.src_end, "out_start": p.out_start,
-                  "purpose": p.purpose} for p in pieces],
+                  "purpose": p.purpose, "zoom": p.zoom, "transition_in": p.transition_in} for p in pieces],
+        "cutaways": [{"clip_id": c.clip_id, "out_start": c.out_start, "duration": round(c.duration, 2)} for c in cuts],
         "captions_preview": " ".join(w["w"] for w in words)[:1200],
     }
     with _lock:
@@ -227,7 +270,7 @@ def finalise(job_id: str, outputs: list[str]) -> None:
     d = job_dir(job_id) / "final"
     d.mkdir(exist_ok=True)
     master = d / "master-nomusic.mp4"
-    pieces, _ = _build_and_render(job, plan, profile, "final", master, "Exporting in high quality", 0.02, 0.9)
+    pieces, _, _ = _build_and_render(job, plan, profile, "final", master, "Exporting in high quality", 0.02, 0.9)
     final: dict[str, str] = {}
     if "nomusic" in outputs:
         final["nomusic"] = master.name
@@ -243,11 +286,17 @@ def finalise(job_id: str, outputs: list[str]) -> None:
     for sub in ("clips", "work"):
         shutil.rmtree(job_dir(job_id) / sub, ignore_errors=True)
     update(job_id, status="done", stage="Export ready", progress=1.0, final=final, originals_deleted=True)
+    try:  # learn from what was approved
+        job = load(job_id)
+        style.record_approval(job["profile_id"], job, job["versions"][job["current"]])
+    except Exception:  # noqa: BLE001 — never fail an export over style memory
+        log.exception("style memory update failed")
 
 
 def _worker() -> None:
     while True:
         job_id, action, payload = _queue.get()
+        _busy.set()
         try:
             if action == "start":
                 update(job_id, status="processing", error="")
@@ -266,6 +315,12 @@ def _worker() -> None:
             log.error("job %s crashed: %s", job_id, traceback.format_exc())
             _fail(job_id, f"Something went wrong while processing ({type(e).__name__}). Please try again.")
         finally:
+            try:
+                update(job_id, pending=None)
+            except KeyError:
+                pass
+            if _queue.empty():
+                _busy.clear()
             _queue.task_done()
 
 
@@ -288,7 +343,9 @@ def _janitor() -> None:
 
 
 def start_threads() -> None:
+    resume_pending()
     threading.Thread(target=_worker, name="worker", daemon=True).start()
+    threading.Thread(target=_keepalive, name="keepalive", daemon=True).start()
     threading.Thread(target=_janitor, name="janitor", daemon=True).start()
 
 

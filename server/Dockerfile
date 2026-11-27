@@ -23,4 +23,5 @@ RUN python -c "from faster_whisper import WhisperModel; WhisperModel('${WHISPER_
 COPY app ./app
 ENV DATA_DIR=/data FONTS_DIR=/app/fonts PYTHONUNBUFFERED=1
 EXPOSE 8080
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers", "--timeout-keep-alive", "75"]
+# --no-access-log: signed video links carry tokens in the query string; keep them out of logs
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers", "--timeout-keep-alive", "75", "--no-access-log"]

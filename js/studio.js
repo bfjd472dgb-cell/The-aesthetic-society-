@@ -112,7 +112,7 @@
         <h3>What do you want?</h3>
         <label class="field"><textarea id="f-instruction" placeholder="e.g. Create a 30-second luxury educational Reel about why consultation matters, with subtitles and cinematic colour grading.">${esc(form.instruction)}</textarea></label>
         <div class="chips" id="f-examples" style="margin-top:8px">
-          ${['30-second luxury educational Reel with subtitles and cinematic grading', 'Talking-to-camera intro to the founders, warm and personal', 'Course promotion for the Foundation Aesthetics course — premium, one clear CTA', 'Behind-the-scenes at a training day, documentary feel'].map((t) => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}
+          ${['30-second luxury educational Reel with subtitles and cinematic grading', 'Cinematic clinic Reel: slow, luxurious, music-led', 'Promotional Reel for the Foundation Aesthetics course — premium, one clear CTA', 'Personal branding: Katie on why she started the academy', 'Behind-the-scenes at a training day, documentary feel'].map((t) => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}
         </div>
 
         <div class="row">
@@ -337,9 +337,12 @@
 
         <h3>Why I edited it this way</h3>
         <p>${esc(plan.rationale)}</p>
-        <p class="muted" style="font-size:13px">${secs(v.duration)} · ${v.cuts.length} cuts · grade: ${esc(plan.grade.replace(/_/g, ' '))} · captions ${plan.captions.enabled ? 'on' : 'off'}${v.cost_usd ? ` · AI cost $${v.cost_usd.toFixed(2)}` : ''}</p>
+        <p class="muted" style="font-size:13px">${secs(v.duration)} · ${v.cuts.length} cuts · ${(v.cutaways || []).length} B-roll · ${v.cuts.filter((c) => c.zoom && c.zoom !== 'none').length} zoom moves
+          · ${v.cuts.filter((c) => c.transition_in && c.transition_in !== 'cut').map((c) => c.transition_in).join(', ') || 'straight cuts'}
+          · grade: ${esc(plan.grade.replace(/_/g, ' '))} · captions ${plan.captions.enabled ? 'on' : 'off'}${v.cost_usd ? ` · AI cost $${v.cost_usd.toFixed(2)}` : ''}</p>
         ${cutsBar(v)}
 
+        ${plan.style_learnings?.length ? `<h3>I'll remember</h3>${plan.style_learnings.map((x) => `<p class="note">${esc(x)}</p>`).join('')}<p class="hint">Saved to your house style when you approve this video. Edit or remove it in Settings.</p>` : ''}
         ${plan.questions?.length ? `<h3>Questions for you</h3>${plan.questions.map((q) => `<p class="note">${esc(q)}</p>`).join('')}` : ''}
 
         <h3>Music</h3>
@@ -474,6 +477,11 @@
       <label class="check"><input type="checkbox" id="m-ok"><span>I hold a commercial licence covering social media use of this track.</span></label>
       <div class="actions"><button class="btn" id="m-add">Add track</button></div>
 
+      <h3>House style (what the AI has learned)</h3>
+      <div id="style-box"><p class="muted">Loading…</p></div>
+      <label class="field"><span>Add a rule for every future video</span><input type="text" id="st-text" placeholder="e.g. Never use on-screen titles on founder videos"></label>
+      <div class="actions"><button class="btn btn-sm" id="st-add">Add rule</button></div>
+
       <h3>Brand logo</h3>
       ${status.profiles.filter((p) => p.enabled).map((p) => `<p>${esc(p.name)}: ${p.has_logo ? 'logo added ✓' : 'no logo yet'}</p>
         <input type="file" accept="image/png" data-logo="${p.id}" hidden>
@@ -483,6 +491,23 @@
       <p class="muted" style="word-break:break-all">${esc(cfg.server)}</p>
       <div class="actions"><button class="btn btn-sm" id="s-reconnect">Change server or access code</button><button class="btn btn-sm" id="s-close">Close</button></div>`);
     $('#s-close').addEventListener('click', hideModal);
+    const pid = (status.profiles.find((p) => p.enabled) || {}).id;
+    const drawStyle = (mem) => {
+      const box = $('#style-box');
+      if (!box) return;
+      box.innerHTML = (mem.notes.length ? mem.notes.map((n) => `<div class="track"><span>${esc(n.text)}<small>${n.source === 'learned' ? 'learned from your revisions' : 'added by you'}</small></span>
+        <button class="btn btn-sm btn-ghost btn-danger" data-delnote="${n.id}">Remove</button></div>`).join('') : '<p class="muted">Nothing yet. The AI learns from the changes you ask for, and you can add rules here.</p>')
+        + (mem.approved.length ? `<p class="hint">${mem.approved.length} approved video${mem.approved.length === 1 ? '' : 's'} used as style references.</p>` : '');
+      $$('[data-delnote]', box).forEach((btn) => btn.addEventListener('click', async () => {
+        drawStyle(await api(`/api/style/${pid}/${btn.dataset.delnote}`, { method: 'DELETE' }));
+      }));
+    };
+    if (pid) api(`/api/style/${pid}`).then(drawStyle).catch(() => {});
+    $('#st-add').addEventListener('click', async () => {
+      const text = $('#st-text').value.trim();
+      if (text.length < 3) return toast('Write the rule first');
+      try { drawStyle(await api(`/api/style/${pid}`, { method: 'POST', json: { text } })); $('#st-text').value = ''; } catch (e) { toast(e.message); }
+    });
     $('#s-reconnect').addEventListener('click', () => { hideModal(); renderConnect(); });
     $$('[data-delm]').forEach((btn) => btn.addEventListener('click', async () => {
       await api(`/api/music/${btn.dataset.delm}`, { method: 'DELETE' });

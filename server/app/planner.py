@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from . import budget
+from . import budget, style
 from .config import settings
 from .plan import EditPlan, plan_json_schema
 
@@ -21,26 +21,31 @@ class PlannerError(RuntimeError):
 
 
 CRAFT = """\
-How to edit (you make the creative decisions; code handles frame accuracy):
-- Watch the frames and read the transcripts. Choose the strongest moments and best takes, and put them in the order that tells the story best. The opening must hook within two seconds.
-- Utterances marked "retake" were said again later: usually keep the later, cleaner take and drop the earlier one. Drop false starts, rambles, repeated points and off-topic chat.
-- Segment start/end are SOURCE-clip seconds and should sit on utterance boundaries from the transcript. Inside your segments the system automatically removes filler words ("um", "erm") and long pauses, and snaps cuts to word edges, so the finished length will be a little shorter than the raw sum.
-- Silent or visual-only moments (hands, environment, details) are purpose "broll"; keep each 1.5–4 s.
-- Land close to the target length (within about 15%). Shorter and tighter beats padded.
-- Transitions: mostly "cut". Use "fade" only between distinct sections, at most two or three per video.
-- Overlays use FINISHED-video seconds. Be minimal and premium: usually one short title or hook line in the first 2–3 s (top), and one CTA in the last 2–3 s if the video calls for one. Maximum 8 words each. Labels sparingly.
+How to edit — you are the editor; make real creative decisions, not a template:
+- Watch every frame and read every transcript first. Decide what the video is about, find the single strongest opening moment, and build a story from the best takes in the best order (it need not be upload order). The first two seconds must hook.
+- Utterances marked "retake" were said again later: usually keep the later, cleaner take. Drop false starts, rambles, repetition and off-topic chat. Quality over coverage: leave good-but-unneeded material out.
+- Segment start/end are SOURCE-clip seconds on utterance boundaries. Inside segments the system removes filler words and long pauses, snaps cuts to word edges and disguises jump cuts with alternating punch-ins, so the finished video runs a little shorter than the raw sum.
+- B-roll ("broll"): cutaways laid OVER the speaker while their voice continues. Use clips or moments without speech (hands, environment, details, demonstrations on models, the academy space). Anchor each to the segment it illustrates: over_segment = that segment's index, at = the source-clip second within it where the cutaway should begin (e.g. when the speaker starts describing what the B-roll shows). Typical length 1.5–4 s. Follow the style's B-roll guidance. Never cover the first second of the hook. Pure B-roll sequences with no speech can also be segments with purpose "broll".
+- Zoom: "punch_in" (tighter reframe) to emphasise a key line; "slow_push" (gentle push-in) for hero, emotional or establishing shots; "none" otherwise. Follow the style's zoom guidance.
+- Transitions (segment.transition_in): "cut" by default; "dissolve" (soft overlap) between distinct sections or passages of time; "dip" (through black) to open/close a chapter; "flash" (brief cream flash) for a promotional section change. Use only what the style allows and never more than 2–3 non-cuts in a video — luxury comes from restraint.
+- Land close to the target length (within about 15%). Tighter beats padded.
+- Overlays use FINISHED-video seconds. Minimal and premium: usually one short title/hook line in the first 2–3 s (top) and one CTA at the end if the video calls for one. Max 8 words. Labels sparingly.
 - On-screen text and CTAs may only state facts present in the transcript or the client's request. Never invent prices, dates, accreditation, certification, entry requirements, credentials or clinical claims; ask in "questions" instead.
-- Captions on unless the client says otherwise. Pick up to 6 single emphasis words that carry the meaning. Use "corrections" to fix misheard names/terms (single words only).
-- Grade: choose the one that suits the content (see content-type defaults). Framing: "auto" unless there is a clear reason.
-- Music: if the client wants music and a library track suits the mood, choose it by id; otherwise mode "none". Always describe a suitable in-app sound in in_app_recommendation.
-- compliance_flags: anything that needs clinical, regulatory or advertising review. Use severity "block" for any frame that may show a patient, patient-identifiable information, or clinical treatment of a patient.
-- rationale: 2–5 sentences to the client, in warm, concise British English, explaining your choices.
+- Captions follow the style. Pick up to 6 single emphasis words that carry meaning. Use "corrections" to fix misheard names/terms (single words only).
+- Grade: the style's default unless the request or style memory says otherwise. Framing: "auto" unless there's a clear reason.
+- Music: if music is wanted and a library track fits the style's music direction, choose it by id; otherwise "none". Always describe a fitting in-app sound in in_app_recommendation.
+- compliance_flags: anything needing clinical, regulatory or advertising review. Severity "block" for any frame that may show a patient, patient-identifiable information (names, faces of members of the public, records, screens), or clinical treatment of a patient.
+- style_learnings: if the client's request or change request reveals a durable preference for FUTURE videos (e.g. "prefers no on-screen titles", "likes slower pacing for founder videos"), state it as a short rule. Leave empty for one-off requests.
+- rationale: 2–5 sentences to the client in warm, concise British English explaining the creative choices (structure, opening, B-roll, grade).
 """
 
 
 def _system(profile: dict[str, Any]) -> list[dict[str, Any]]:
-    ct = "\n".join(f"- {k}: {v.get('label', k)} — {v.get('style', '')} (default grade {v.get('grade')}, pace {v.get('pace')})"
-                   for k, v in profile.get("content_types", {}).items())
+    ct = "\n".join(
+        f"- {k} ({v.get('label', k)}): {v.get('style', '')}\n    structure: {v.get('structure', '')}\n    B-roll: {v.get('broll', '')}\n"
+        f"    zoom: {v.get('zoom', '')}\n    transitions: {v.get('transitions', '')}\n    music: {v.get('music', '')}\n"
+        f"    default grade: {v.get('grade')}, captions: {'word-by-word highlight' if v.get('captions', {}).get('karaoke', True) else 'phrase captions'}"
+        for k, v in profile.get("content_types", {}).items())
     grades = "\n".join(f"- {k}: {v.get('label', k)}" for k, v in profile.get("grades", {}).items())
     rules = "\n".join(f"- {r}" for r in profile.get("compliance", {}).get("rules", []))
     tr = profile.get("transitions", {}).get("guidance", "")
@@ -48,7 +53,7 @@ def _system(profile: dict[str, Any]) -> list[dict[str, Any]]:
     text = (
         f"You are the creative director and video editor for {profile['name']}. You turn raw iPhone footage into a "
         f"finished vertical 9:16 Instagram Reel / TikTok by writing an edit plan.\n\n{profile.get('brief', '')}\n\n"
-        f"Content types:\n{ct}\n\nColour grades:\n{grades}\n\nTransitions: {tr}\n\n"
+        f"Editing styles (content types):\n{ct}\n\nColour grades (all warm, natural-skin, soft-contrast looks):\n{grades}\n\nTransitions: {tr}\n\n"
         f"Music moods that fit: {', '.join(music.get('moods', []))}. Avoid: {music.get('avoid', '')}\n\n"
         f"Example CTAs (adapt, don't invent facts): {'; '.join(profile.get('cta_examples', []))}\n\n"
         f"Compliance (essential):\n{rules}\n\n{CRAFT}"
@@ -58,7 +63,7 @@ def _system(profile: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _clip_block(clip: dict[str, Any]) -> str:
     info = clip["info"]
-    head = (f'Clip {clip["id"]} ("{clip["name"]}"): {info["duration"]:.1f}s, {info["orientation"]} {info["width"]}x{info["height"]}'
+    head = (f'Clip {clip["id"]}: {info["duration"]:.1f}s, {info["orientation"]} {info["width"]}x{info["height"]}'
             f'{", HDR" if info.get("hdr") else ""}, {"has sound" if info.get("has_audio") else "no sound"}.')
     utts = clip.get("utterances", [])
     if not utts:
@@ -80,10 +85,10 @@ def _content(job: dict[str, Any], clips: list[dict[str, Any]], music_tracks: lis
     req = job["request"]
     blocks: list[dict[str, Any]] = [{"type": "text", "text": (
         f"Client request: {req['instruction'] or '(none — use your judgement)'}\n"
-        f"Content type: {req.get('content_type') or 'choose the best fit'}\n"
+        f"Editing style: {req.get('content_type') or 'choose the best fit'}\n"
         f"Target length: {req.get('target_duration') or 'choose'} seconds\n"
         f"Music wanted: {req.get('music', 'library')}\n"
-        f"{len(clips)} clip(s) follow, in upload order.")}]
+        f"{len(clips)} clip(s) follow, in upload order.\n\n{style.prompt_section(job['profile_id'])}")}]
     for c in clips:
         blocks.append({"type": "text", "text": _clip_block(c)})
         for fr in c.get("frames", []):
@@ -165,13 +170,15 @@ def plan_heuristic(job: dict[str, Any], profile: dict[str, Any], clips: list[dic
     ctype = req.get("content_type") or next(iter(profile["content_types"]))
     ct = profile["content_types"].get(ctype, {})
     target = float(req.get("target_duration") or ct.get("default_duration", 30))
+    zoom_first = "slow_push" if "slow" in ct.get("zoom", "").lower() else "none"
     segs, total = [], 0.0
     speech = [c for c in clips if c.get("utterances")]
     for c in speech:
         for u in c["utterances"]:
             if "likely_retake_of_later" in u or total >= target or u.get("fillers", 0) >= len(u["text"].split()):
                 continue
-            segs.append({"clip_id": c["id"], "start": u["start"], "end": u["end"], "purpose": "hook" if not segs else "value"})
+            segs.append({"clip_id": c["id"], "start": u["start"], "end": u["end"], "purpose": "hook" if not segs else "value",
+                         "zoom": zoom_first if not segs else "none"})
             total += u["end"] - u["start"]
     if not segs:
         each = target / max(1, len(clips))
@@ -209,6 +216,13 @@ def sanitise(plan: EditPlan, profile: dict[str, Any], clip_ids: set[str]) -> Edi
     for s in plan.segments:
         if s.transition_in not in allowed:
             s.transition_in = "cut"
+        if s.zoom not in ("none", "punch_in", "slow_push"):
+            s.zoom = "none"
+    plan.broll = [b for b in plan.broll if b.clip_id in clip_ids and b.end > b.start and 0 <= b.over_segment < len(plan.segments)]
+    for b in plan.broll:
+        if b.zoom not in ("none", "punch_in", "slow_push"):
+            b.zoom = "slow_push"
+    plan.style_learnings = [x.strip()[:200] for x in plan.style_learnings if x.strip()][:5]
     plan.music.volume = min(max(plan.music.volume or profile.get("music", {}).get("volume", 0.16), 0.03), 0.5)
     for o in plan.overlays:
         o.text = o.text.strip()[:90]

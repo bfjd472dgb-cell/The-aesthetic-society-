@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from . import budget, jobs, media, profiles
+from . import budget, jobs, media, profiles, style
 from .config import settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -26,6 +26,21 @@ app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins),
 
 VIDEO_EXT = {".mov", ".mp4", ".m4v", ".webm", ".mkv", ".3gp"}
 AUDIO_EXT = {".mp3", ".m4a", ".aac", ".wav", ".ogg", ".flac"}
+MAX_MUSIC_BYTES = 80 * 1024 * 1024
+MAX_LOGO_BYTES = 10 * 1024 * 1024
+_failures: dict[str, list[float]] = {}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.on_event("startup")
@@ -38,10 +53,18 @@ def _startup() -> None:
     jobs.start_threads()
 
 
-def auth(authorization: str = Header(default="")) -> None:
+def auth(request: Request, authorization: str = Header(default="")) -> None:
+    """Single access code. Ten wrong attempts from one address locks it out for 15 minutes."""
+    ip = request.headers.get("fly-client-ip") or (request.client.host if request.client else "?")
+    now = time.time()
+    recent = [t for t in _failures.get(ip, []) if now - t < 900]
+    if len(recent) >= 10:
+        raise HTTPException(429, "Too many wrong access codes. Try again in 15 minutes.")
     token = authorization.removeprefix("Bearer ").strip()
-    if not settings.access_token or not secrets.compare_digest(token, settings.access_token):
+    if not settings.access_token or not secrets.compare_digest(token.encode(), settings.access_token.encode()):
+        _failures[ip] = recent + [now]
         raise HTTPException(401, "Wrong or missing access code.")
+    _failures.pop(ip, None)
 
 
 # ------------------------------------------------------------------ signed media links
@@ -50,7 +73,7 @@ def sign(job_id: str, name: str, exp: int) -> str:
     return hmac.new(settings.signing_secret.encode(), msg, hashlib.sha256).hexdigest()[:32]
 
 
-def media_url(job_id: str, name: str, ttl: int = 6 * 3600) -> str:
+def media_url(job_id: str, name: str, ttl: int = 2 * 3600) -> str:
     exp = int(time.time()) + ttl
     return f"/media/{job_id}/{name}?exp={exp}&sig={sign(job_id, name, exp)}"
 
@@ -326,6 +349,9 @@ async def add_music(file: UploadFile = File(...), title: str = Form(...), mood: 
     dst = settings.music_dir / f"{tid}{ext}"
     with open(dst, "wb") as fh:
         shutil.copyfileobj(file.file, fh)
+    if dst.stat().st_size > MAX_MUSIC_BYTES:
+        dst.unlink(missing_ok=True)
+        raise HTTPException(400, "That track is larger than 80 MB.")
     try:
         dur = float(media.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(dst)]).stdout.strip() or 0)
     except (media.MediaError, ValueError):
@@ -359,8 +385,10 @@ async def upload_logo(profile_id: str, file: UploadFile = File(...)) -> dict[str
         raise HTTPException(400, "Upload the official logo as a PNG (transparent background works best).")
     d = settings.brand_dir / profile_id
     d.mkdir(parents=True, exist_ok=True)
-    with open(d / "logo.png", "wb") as fh:
-        shutil.copyfileobj(file.file, fh)
+    data = file.file.read(MAX_LOGO_BYTES + 1)
+    if len(data) > MAX_LOGO_BYTES or not data.startswith(b"\x89PNG"):
+        raise HTTPException(400, "The logo must be a PNG under 10 MB.")
+    (d / "logo.png").write_bytes(data)
     return {"has_logo": True}
 
 
@@ -370,3 +398,33 @@ def delete_logo(profile_id: str) -> dict[str, Any]:
     if p:
         p.unlink()
     return {"has_logo": False}
+
+
+# ------------------------------------------------------------------ style memory (per profile)
+class NoteIn(BaseModel):
+    text: str = Field(min_length=3, max_length=240)
+
+
+def _profile_or_404(profile_id: str) -> None:
+    try:
+        profiles.load(profile_id)
+    except (KeyError, FileNotFoundError):
+        raise HTTPException(404, "Unknown profile.")
+
+
+@app.get("/api/style/{profile_id}", dependencies=[Depends(auth)])
+def get_style(profile_id: str) -> dict[str, Any]:
+    _profile_or_404(profile_id)
+    return style.load(profile_id)
+
+
+@app.post("/api/style/{profile_id}", dependencies=[Depends(auth)])
+def add_style_note(profile_id: str, body: NoteIn) -> dict[str, Any]:
+    _profile_or_404(profile_id)
+    return style.add_note(profile_id, body.text, source="you")
+
+
+@app.delete("/api/style/{profile_id}/{note_id}", dependencies=[Depends(auth)])
+def delete_style_note(profile_id: str, note_id: str) -> dict[str, Any]:
+    _profile_or_404(profile_id)
+    return style.delete_note(profile_id, note_id)

@@ -13,7 +13,8 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 PURPOSES = ["hook", "context", "value", "authority", "cta", "broll"]
-TRANSITIONS = ["cut", "fade"]
+TRANSITIONS = ["cut", "dissolve", "dip", "flash"]  # dip = through black, flash = through cream
+ZOOMS = ["none", "punch_in", "slow_push"]
 OVERLAY_ROLES = ["title", "label", "cta", "lower_third"]
 POSITIONS = ["top", "middle", "lower"]
 SEVERITIES = ["block", "review", "info"]
@@ -26,6 +27,18 @@ class Segment(BaseModel):
     end: float
     purpose: str = "value"
     transition_in: str = "cut"
+    zoom: str = "none"
+    note: str = ""
+
+
+class BRoll(BaseModel):
+    """A cutaway laid over the A-roll: picture changes, the speaker's voice carries on."""
+    clip_id: str
+    start: float = Field(description="seconds into the B-roll source clip")
+    end: float
+    over_segment: int = Field(description="index of the segment it covers")
+    at: float = Field(description="source-clip seconds within that segment where the cutaway begins")
+    zoom: str = "slow_push"
     note: str = ""
 
 
@@ -63,6 +76,7 @@ class EditPlan(BaseModel):
     target_duration: float = 30
     rationale: str = ""
     segments: list[Segment] = Field(default_factory=list)
+    broll: list[BRoll] = Field(default_factory=list)
     overlays: list[Overlay] = Field(default_factory=list)
     captions: Captions = Field(default_factory=Captions)
     grade: str = ""
@@ -70,6 +84,7 @@ class EditPlan(BaseModel):
     music: Music = Field(default_factory=Music)
     compliance_flags: list[Flag] = Field(default_factory=list)
     questions: list[str] = Field(default_factory=list)
+    style_learnings: list[str] = Field(default_factory=list)
 
 
 def plan_json_schema(content_types: list[str], grades: list[str]) -> dict[str, Any]:
@@ -91,7 +106,17 @@ def plan_json_schema(content_types: list[str], grades: list[str]) -> dict[str, A
             "end": n,
             "purpose": s(enum=PURPOSES),
             "transition_in": s(enum=TRANSITIONS),
+            "zoom": s(enum=ZOOMS),
             "note": s(description="why this moment was chosen"),
+        })},
+        "broll": {"type": "array", "items": obj({
+            "clip_id": s(),
+            "start": n,
+            "end": n,
+            "over_segment": {"type": "integer"},
+            "at": n,
+            "zoom": s(enum=ZOOMS),
+            "note": s(),
         })},
         "overlays": {"type": "array", "items": obj({
             "text": s(),
@@ -119,4 +144,5 @@ def plan_json_schema(content_types: list[str], grades: list[str]) -> dict[str, A
             "where": s(),
         })},
         "questions": {"type": "array", "items": s(description="missing facts to ask the client; never guess them")},
+        "style_learnings": {"type": "array", "items": s(description="durable editing preferences the client revealed, to remember for future videos")},
     })
