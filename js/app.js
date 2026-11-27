@@ -46,16 +46,17 @@
   const MIN_LEN = 0.2;
 
   const LOOK_ZERO = { brightness: 1, contrast: 1, saturation: 1, warmth: 0, fade: 0, grain: 0, vignette: 0 };
+  // The Aesthetic Society grades: warm and natural with soft contrast. Skin
+  // tones must stay natural, so saturation never goes above 1.
   const PRESETS = {
+    society: { label: 'Society Editorial', swatch: 'linear-gradient(135deg,#f3ece2,#b8a48c)', brightness: 1.02, contrast: 0.95, saturation: 0.95, warmth: 0.16, fade: 0.08, grain: 0.05, vignette: 0.12 },
+    clinical: { label: 'Clinical Clean', swatch: 'linear-gradient(135deg,#fbf9f5,#d9d2c7)', brightness: 1.03, contrast: 1, saturation: 0.97, warmth: 0.04, fade: 0, grain: 0, vignette: 0.04 },
+    founder: { label: 'Founder Cinematic', swatch: 'linear-gradient(135deg,#e7d8c0,#7d6a58)', brightness: 1, contrast: 0.97, saturation: 0.92, warmth: 0.22, fade: 0.12, grain: 0.1, vignette: 0.26 },
+    serious: { label: 'Serious & Clear', swatch: 'linear-gradient(135deg,#e6e2dc,#4a4440)', brightness: 1, contrast: 1.03, saturation: 0.86, warmth: 0, fade: 0.04, grain: 0.03, vignette: 0.18 },
+    documentary: { label: 'Documentary', swatch: 'linear-gradient(135deg,#ece4d8,#9a8a78)', brightness: 1.01, contrast: 0.98, saturation: 0.94, warmth: 0.1, fade: 0.06, grain: 0.14, vignette: 0.1 },
+    champagne: { label: 'Champagne', swatch: 'linear-gradient(135deg,#f5e9cf,#c8a96a)', brightness: 1.04, contrast: 0.94, saturation: 0.95, warmth: 0.32, fade: 0.1, grain: 0.05, vignette: 0.16 },
+    mono: { label: 'Monochrome', swatch: 'linear-gradient(135deg,#efede9,#1a1715)', brightness: 1.02, contrast: 1.08, saturation: 0, warmth: 0, fade: 0.06, grain: 0.1, vignette: 0.2 },
     none: { label: 'Original', swatch: 'linear-gradient(135deg,#d9d4cf,#8f8a86)', ...LOOK_ZERO },
-    soft: { label: 'Soft Film', swatch: 'linear-gradient(135deg,#f3dcd2,#c9a99c)', brightness: 1.04, contrast: 0.93, saturation: 0.88, warmth: 0.25, fade: 0.18, grain: 0.22, vignette: 0.25 },
-    golden: { label: 'Golden Hour', swatch: 'linear-gradient(135deg,#ffd59a,#d9875a)', brightness: 1.05, contrast: 1.06, saturation: 1.12, warmth: 0.6, fade: 0.05, grain: 0.1, vignette: 0.3 },
-    vintage: { label: 'Vintage', swatch: 'linear-gradient(135deg,#e2cfa8,#8c7556)', brightness: 1, contrast: 0.9, saturation: 0.68, warmth: 0.45, fade: 0.3, grain: 0.5, vignette: 0.5 },
-    dream: { label: 'Cool Dream', swatch: 'linear-gradient(135deg,#dde6f5,#9aa9d1)', brightness: 1.08, contrast: 0.92, saturation: 0.9, warmth: -0.45, fade: 0.2, grain: 0.12, vignette: 0.15 },
-    pastel: { label: 'Pastel', swatch: 'linear-gradient(135deg,#fbe3ec,#cfd9f2)', brightness: 1.1, contrast: 0.85, saturation: 0.78, warmth: 0.12, fade: 0.28, grain: 0.08, vignette: 0.1 },
-    noir: { label: 'Noir', swatch: 'linear-gradient(135deg,#d6d6d6,#2a2a2a)', brightness: 1.02, contrast: 1.25, saturation: 0, warmth: 0, fade: 0.06, grain: 0.35, vignette: 0.45 },
-    sage: { label: 'Sage', swatch: 'linear-gradient(135deg,#dfe8d6,#8ea38a)', brightness: 1.03, contrast: 0.95, saturation: 0.8, warmth: -0.12, fade: 0.16, grain: 0.15, vignette: 0.2 },
-    rose: { label: 'Rosé', swatch: 'linear-gradient(135deg,#ffd9d9,#c98b9b)', brightness: 1.06, contrast: 0.97, saturation: 1.02, warmth: 0.32, fade: 0.12, grain: 0.1, vignette: 0.22 },
   };
   const SLIDERS = [
     ['brightness', 'Brightness', 0.5, 1.5, 0.01],
@@ -67,14 +68,15 @@
     ['vignette', 'Vignette', 0, 1, 0.01],
   ];
   const TEXT_STYLES = {
-    serif: { label: 'Editorial', css: 'italic 500 16px "Playfair Display", Georgia, serif', font: (s) => `italic 500 ${s}px "Playfair Display", Georgia, serif` },
-    sans: { label: 'Modern', css: '600 13px Inter, sans-serif', font: (s) => `600 ${s}px Inter, system-ui, sans-serif`, caps: true, spacing: 0.14 },
-    script: { label: 'Script', css: '600 18px "Dancing Script", cursive', font: (s) => `600 ${s}px "Dancing Script", cursive` },
-    mono: { label: 'Typewriter', css: '400 14px "Space Mono", monospace', font: (s) => `400 ${s}px "Space Mono", ui-monospace, monospace` },
+    heading: { label: 'Heading', css: '500 16px "Playfair Display", Georgia, serif', font: (s) => `500 ${s}px "Playfair Display", Georgia, serif` },
+    editorial: { label: 'Editorial', css: 'italic 500 16px "Playfair Display", Georgia, serif', font: (s) => `italic 500 ${s}px "Playfair Display", Georgia, serif` },
+    caption: { label: 'Caption', css: '500 14px Inter, sans-serif', font: (s) => `500 ${s}px Inter, system-ui, sans-serif` },
+    label: { label: 'Label', css: '600 12px Inter, sans-serif', font: (s) => `600 ${s}px Inter, system-ui, sans-serif`, caps: true, spacing: 0.16 },
   };
-  const TEXT_COLORS = ['#ffffff', '#fff3e6', '#f6d6d1', '#e9dcff', '#d9ead3', '#2c2422'];
-  const BOX_COLORS = ['#ffffff', '#f6d6d1', '#2c2422', '#c47f7a', '#9db39a'];
-  const ANIMS = { fade: 'Fade', rise: 'Rise', type: 'Typewriter', none: 'None' };
+  // ivory, white, champagne gold, beige, warm taupe, black
+  const TEXT_COLORS = ['#f8f4ee', '#ffffff', '#c8a96a', '#e6d9c6', '#8b7b6e', '#1a1715'];
+  const BOX_COLORS = ['#f8f4ee', '#e6d9c6', '#8b7b6e', '#1a1715', '#c8a96a'];
+  const ANIMS = { fade: 'Fade', rise: 'Rise', type: 'Type-on', none: 'None' };
   const MIME_CANDIDATES = [
     'video/mp4;codecs=avc1.640028,mp4a.40.2',
     'video/mp4;codecs=avc1,mp4a',
@@ -94,8 +96,10 @@
     aspect: '9:16',
     fit: 'blur',
     transitions: true,
-    preset: 'soft',
-    look: pickLook('soft'),
+    preset: 'society',
+    look: pickLook('society'),
+    logo: null, // { img, url, pos, size, opacity }
+    safeZones: false,
     time: 0,
     playing: false,
     exporting: false,
@@ -372,8 +376,8 @@
     if (total && start >= total - 0.5) start = Math.max(0, total - 3);
     const end = total ? Math.min(total, start + 3) : start + 3;
     const t = {
-      id: uid(), text: 'your words here', style: 'serif', size: 88, color: '#ffffff',
-      bg: 'shadow', boxColor: '#ffffff', anim: 'fade', x: 0.5, y: 0.72, start, end: Math.max(end, start + 0.5),
+      id: uid(), text: 'Education that goes\nbeyond the injection', style: 'heading', size: 76, color: '#f8f4ee',
+      bg: 'shadow', boxColor: '#f8f4ee', anim: 'fade', x: 0.5, y: 0.64, start, end: Math.max(end, start + 0.5),
     };
     state.texts.push(t);
     selectText(t);
@@ -629,6 +633,43 @@
     }
 
     for (const t of state.texts) drawText(t, W, H, state.time);
+    drawLogo(W, H);
+    if (state.safeZones && !state.exporting) drawSafeZones(W, H);
+  }
+
+  // The logo is drawn exactly as supplied: aspect ratio locked, never recoloured.
+  function drawLogo(W, H) {
+    const L = state.logo;
+    if (!L || !L.img.naturalWidth) return;
+    const w = W * L.size;
+    const h = w * (L.img.naturalHeight / L.img.naturalWidth);
+    const m = W * 0.06;
+    const top = H * 0.13; // below the Reels / TikTok header safe zone
+    const bottom = H * 0.23; // above the caption / button safe zone
+    const pos = {
+      tl: [m, top], tr: [W - m - w, top], tc: [(W - w) / 2, top],
+      bl: [m, H - bottom - h], br: [W - m - w, H - bottom - h], bc: [(W - w) / 2, H - bottom - h],
+    }[L.pos] || [W - m - w, top];
+    ctx.save();
+    ctx.globalAlpha = L.opacity;
+    ctx.drawImage(L.img, pos[0], pos[1], w, h);
+    ctx.restore();
+  }
+
+  // Approximate areas Instagram / TikTok cover with their own interface.
+  function drawSafeZones(W, H) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(200,169,106,0.18)';
+    ctx.strokeStyle = 'rgba(200,169,106,0.9)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([16, 12]);
+    const zones = [[0, 0, W, H * 0.12], [0, H * 0.78, W, H * 0.22], [W * 0.86, H * 0.4, W * 0.14, H * 0.38]];
+    for (const [x, y, w, h] of zones) { ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); }
+    ctx.fillStyle = 'rgba(248,244,238,0.9)';
+    ctx.font = `500 ${Math.round(W * 0.026)}px Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('app interface — keep text and logo clear', W / 2, H * 0.78 + W * 0.05);
+    ctx.restore();
   }
 
   function applyLook(W, H) {
@@ -722,7 +763,7 @@
     const local = time - t.start;
     t._box = null;
     if (dur <= 0 || local < 0 || local > dur || !t.text.trim()) return;
-    const st = TEXT_STYLES[t.style] || TEXT_STYLES.serif;
+    const st = TEXT_STYLES[t.style] || TEXT_STYLES.heading;
     const size = t.size;
     const full = st.caps ? t.text.toUpperCase() : t.text;
     const lines = full.split('\n');
@@ -1050,6 +1091,28 @@
         </div>
         <label class="toggle"><span>Soft fade between clips</span>
           <input type="checkbox" id="transitions" ${state.transitions ? 'checked' : ''}></label>
+        <label class="toggle"><span>Show Reels / TikTok safe zones</span>
+          <input type="checkbox" id="safezones" ${state.safeZones ? 'checked' : ''}></label>
+      </div>
+      <div class="section">
+        <h3>Brand logo</h3>
+        ${state.logo ? `
+          <div class="music-card"><img src="${state.logo.url}" alt="" class="logo-thumb"><span class="n">Logo added</span>
+            <button class="btn btn-sm btn-ghost btn-danger" id="logo-del">Remove</button></div>
+          <div class="field"><span>Position</span>
+            <div class="segmented" id="logo-pos">
+              ${[['tl', 'Top left'], ['tc', 'Top'], ['tr', 'Top right'], ['bc', 'Bottom']].map(([k, l]) => `<button data-pos="${k}" class="${state.logo.pos === k ? 'is-active' : ''}">${l}</button>`).join('')}
+            </div>
+          </div>
+          <div class="slider-row" style="margin-top:10px"><label for="logo-size">Size</label>
+            <input type="range" id="logo-size" min="0.06" max="0.4" step="0.01" value="${state.logo.size}"><output id="o-logo-size">${Math.round(state.logo.size * 100)}%</output></div>
+          <div class="slider-row"><label for="logo-op">Opacity</label>
+            <input type="range" id="logo-op" min="0.2" max="1" step="0.01" value="${state.logo.opacity}"><output id="o-logo-op">${Math.round(state.logo.opacity * 100)}%</output></div>
+          <p class="hint">Shown exactly as supplied — proportions are locked. Remembered on this device only.</p>
+        ` : `
+          <button class="btn btn-block" id="logo-add">+ Add AS logo (PNG)</button>
+          <p class="hint">Use your official logo file, ideally a transparent PNG. It’s never recoloured or reshaped.</p>
+        `}
       </div>`;
     $$('.preset', panel).forEach((b) => b.addEventListener('click', () => {
       state.preset = b.dataset.preset;
@@ -1071,6 +1134,62 @@
       invalidate();
     }));
     $('#transitions').addEventListener('change', (e) => { state.transitions = e.target.checked; invalidate(); });
+    $('#safezones').addEventListener('change', (e) => { state.safeZones = e.target.checked; invalidate(); });
+    if (state.logo) {
+      $('#logo-del').addEventListener('click', () => { removeLogo(); panelLook(); });
+      $$('#logo-pos button', panel).forEach((b) => b.addEventListener('click', () => {
+        state.logo.pos = b.dataset.pos;
+        $$('#logo-pos button', panel).forEach((x) => x.classList.toggle('is-active', x === b));
+        saveLogoPrefs(); invalidate();
+      }));
+      $('#logo-size').addEventListener('input', (e) => { state.logo.size = +e.target.value; $('#o-logo-size').textContent = `${Math.round(state.logo.size * 100)}%`; saveLogoPrefs(); invalidate(); });
+      $('#logo-op').addEventListener('input', (e) => { state.logo.opacity = +e.target.value; $('#o-logo-op').textContent = `${Math.round(state.logo.opacity * 100)}%`; saveLogoPrefs(); invalidate(); });
+    } else {
+      $('#logo-add').addEventListener('click', () => logoInput.click());
+    }
+  }
+
+  // ------------------------------------------------------------------- logo
+  const LOGO_KEY = 'tas-logo-v1';
+  const logoInput = document.createElement('input');
+  logoInput.type = 'file';
+  logoInput.accept = 'image/png,image/svg+xml,image/webp,image/*';
+  logoInput.hidden = true;
+  document.body.appendChild(logoInput);
+  logoInput.addEventListener('change', async () => {
+    const f = logoInput.files[0];
+    logoInput.value = '';
+    if (!f) return;
+    const url = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(f); });
+    if (!url || !(await setLogo(url, {}))) { toast('Couldn’t open that logo file'); return; }
+    try { localStorage.setItem(LOGO_KEY, JSON.stringify({ url, pos: state.logo.pos, size: state.logo.size, opacity: state.logo.opacity })); }
+    catch { toast('Logo added (too large to remember for next time)'); }
+    if (state.tab === 'look') panelLook();
+  });
+  async function setLogo(url, { pos = 'tr', size = 0.16, opacity = 0.92 }) {
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); } catch { return false; }
+    state.logo = { img, url, pos, size, opacity };
+    invalidate();
+    return true;
+  }
+  function saveLogoPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOGO_KEY) || 'null');
+      if (raw) localStorage.setItem(LOGO_KEY, JSON.stringify({ ...raw, pos: state.logo.pos, size: state.logo.size, opacity: state.logo.opacity }));
+    } catch { /* storage unavailable */ }
+  }
+  function removeLogo() {
+    state.logo = null;
+    try { localStorage.removeItem(LOGO_KEY); } catch { /* ignore */ }
+    invalidate();
+  }
+  async function restoreLogo() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOGO_KEY) || 'null');
+      if (raw && raw.url && (await setLogo(raw.url, raw)) && state.tab === 'look') panelLook();
+    } catch { /* storage unavailable */ }
   }
   function showVal(k, v) {
     if (['brightness', 'contrast', 'saturation'].includes(k)) return `${Math.round(v * 100)}%`;
@@ -1088,7 +1207,7 @@
     panel.innerHTML = `
       <div class="section">
         <button class="btn btn-primary btn-block" id="t-add">+ Add text at playhead</button>
-        ${list ? `<div class="text-list">${list}</div>` : '<p class="hint">Captions, titles, little notes. Drag them around right on the preview.</p>'}
+        ${list ? `<div class="text-list">${list}</div>` : '<p class="hint">Serif for headings, sans for captions. Drag text on the preview; turn on safe zones in Look to keep it clear of the app interface.</p>'}
       </div>
       ${t ? textEditor(t) : ''}`;
     $('#t-add').addEventListener('click', addText);
@@ -1169,12 +1288,12 @@
       t.bg = b.dataset.bg;
       $$('#t-bg button', panel).forEach((x) => x.classList.toggle('is-active', x === b));
       $('#t-boxcolors').hidden = t.bg !== 'box';
-      if (t.bg === 'box' && t.color === t.boxColor) t.color = t.boxColor === '#2c2422' ? '#ffffff' : '#2c2422';
+      if (t.bg === 'box' && t.color === t.boxColor) t.color = t.boxColor === '#1a1715' ? '#f8f4ee' : '#1a1715';
       invalidate();
     }));
     $$('#t-boxcolors .swatch', panel).forEach((b) => b.addEventListener('click', () => {
       t.boxColor = b.dataset.c;
-      if (t.color === t.boxColor) t.color = t.boxColor === '#2c2422' ? '#ffffff' : '#2c2422';
+      if (t.color === t.boxColor) t.color = t.boxColor === '#1a1715' ? '#f8f4ee' : '#1a1715';
       $$('#t-boxcolors .swatch', panel).forEach((x) => x.classList.toggle('is-active', x === b));
       invalidate();
     }));
@@ -1458,7 +1577,7 @@
     lastExportUrl = URL.createObjectURL(blob);
     const ext = type.includes('mp4') ? 'mp4' : 'webm';
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-    const name = `katie-edit-${stamp}.${ext}`;
+    const name = `aesthetic-society-${stamp}.${ext}`;
     const mb = (blob.size / 1048576).toFixed(1);
     let shareFile = null;
     try {
@@ -1477,7 +1596,7 @@
       </div>`);
     if (shareFile) {
       $('#ex-share').addEventListener('click', () => {
-        navigator.share({ files: [shareFile], title: 'katie edit' }).catch(() => {});
+        navigator.share({ files: [shareFile], title: 'The Aesthetic Society' }).catch(() => {});
       });
     }
     window.__lastExport = { size: blob.size, type, name }; // handy for automated checks
@@ -1582,6 +1701,7 @@
   }
   applyCanvasSize();
   refreshAll();
+  restoreLogo();
   requestAnimationFrame(tick);
 
   // exposed for debugging / automated tests

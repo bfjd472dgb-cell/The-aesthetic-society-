@@ -1,6 +1,6 @@
 # katie ✦ video editor
 
-A soft, aesthetic video editor that runs entirely in the browser. It's built for short vertical clips (Reels / TikTok), but feed, square and landscape formats work too. Your files never leave your device, and there's nothing to install or build.
+The Aesthetic Society's video studio: a branded video editor that runs entirely in the browser. It's built for short vertical clips (Reels / TikTok), but feed, square and landscape formats work too. Your files never leave your device, and there's nothing to install or build.
 
 ## Use it
 
@@ -35,9 +35,11 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 - **Clips**: add videos and photos by picking them or dragging them in. Drag clips on the timeline to reorder them. You can trim start and end, split at the playhead, duplicate, and set volume per clip.
 - **Photos**: choose how long each one shows, with an optional slow Ken Burns zoom.
-- **Look**: 9 presets (Soft Film, Golden Hour, Vintage, Cool Dream, Pastel, Noir, Sage, Rosé, Original) plus sliders for brightness, contrast, saturation, warmth, fade, film grain and vignette.
+- **Look**: brand grades (Society Editorial, Clinical Clean, Founder Cinematic, Serious & Clear, Documentary, Champagne, Monochrome, Original), all warm and natural with soft contrast, plus sliders for brightness, contrast, saturation, warmth, fade, film grain and vignette.
 - **Framing**: blur fill (blurred backdrop behind the video), crop to fill, or fit. There's also an optional soft fade between clips.
-- **Text**: Editorial serif, Modern caps, Script and Typewriter styles, with colour swatches, a soft shadow or label background, and Fade / Rise / Typewriter animations. Drag text directly on the preview. On the timeline, drag a text bar to move it or drag its edges to change its timing.
+- **Text**: Heading (serif), Editorial (serif italic), Caption (sans) and Label (spaced caps) styles in the brand colours (ivory, champagne gold, beige, taupe, black). Backgrounds are a soft shadow or a label, and animations are Fade, Rise or Type-on. Drag text directly on the preview. On the timeline, drag a text bar to move it or drag its edges to change its timing.
+- **Brand logo**: add the official AS logo file (Look → Brand logo). It is placed with locked proportions, never recoloured, and remembered on that device only.
+- **Safe zones**: an optional guide showing where the Reels / TikTok interface covers the frame. It never appears in exports.
 - **Music**: one background track. It loops if it's shorter than the edit and fades out over the final 1.5 s.
 - **Export**: 1080-wide video at 30 fps with the mixed audio. You get MP4 (H.264) where the browser supports recording it (recent Chrome / Edge / Safari), otherwise WebM.
 
@@ -51,6 +53,10 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 | Delete / Backspace | Delete selected text or clip |
 | ← / → | Step one frame (hold Shift for 1 s) |
 | Home / End | Jump to start / end |
+
+## Brand brief
+
+The Aesthetic Society's permanent video and brand instructions live in [`docs/brand-guidelines.md`](docs/brand-guidelines.md). That file includes a table mapping each content type to a preset and text styles.
 
 ## How it works
 
