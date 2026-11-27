@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katie Video Editor</title>
+  <meta name="description" content="A soft, aesthetic in-browser video editor for short vertical clips.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span class="brand-name">katie</span>
+      <span class="brand-sub">video editor</span>
+    </div>
+    <div class="topbar-actions">
+      <label class="field-inline">
+        <span>Format</span>
+        <select id="aspect"></select>
+      </label>
+      <button id="btn-import" class="btn">+ Add clips</button>
+      <button id="btn-export" class="btn btn-primary" disabled>Export</button>
+    </div>
+    <input type="file" id="file-clips" accept="video/*,image/*" multiple hidden>
+    <input type="file" id="file-music" accept="audio/*" hidden>
+  </header>
+
+  <main class="workspace">
+    <section class="preview" aria-label="Preview">
+      <div class="stage" id="stage">
+        <canvas id="canvas" aria-label="Video preview"></canvas>
+        <div class="empty" id="empty">
+          <div class="empty-inner">
+            <div class="empty-mark" aria-hidden="true">✦</div>
+            <p class="empty-title">Drop videos or photos here</p>
+            <p class="empty-sub">or</p>
+            <button class="btn btn-primary" id="btn-import-empty">Choose files</button>
+            <p class="empty-hint">Everything stays on your device — nothing is uploaded.</p>
+          </div>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="btn-play" class="icon-btn" aria-label="Play" title="Play / pause (Space)">
+          <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        </button>
+        <span id="time" class="time">0:00.0 / 0:00.0</span>
+        <input type="range" id="scrub" min="0" max="0" step="0.01" value="0" aria-label="Seek">
+      </div>
+    </section>
+
+    <aside class="inspector" aria-label="Inspector">
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" data-tab="look" role="tab">Look</button>
+        <button class="tab" data-tab="text" role="tab">Text</button>
+        <button class="tab" data-tab="clip" role="tab">Clip</button>
+        <button class="tab" data-tab="audio" role="tab">Audio</button>
+      </nav>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </main>
+
+  <section class="timeline-wrap" aria-label="Timeline">
+    <div class="timeline-toolbar">
+      <button class="btn btn-sm" id="btn-split" title="Split clip at playhead (S)">Split</button>
+      <button class="btn btn-sm" id="btn-add-text" title="Add text at playhead (T)">+ Text</button>
+      <button class="btn btn-sm" id="btn-delete" title="Delete selection (Delete)">Delete</button>
+      <span class="spacer"></span>
+      <label class="field-inline zoom">
+        <span>Zoom</span>
+        <input type="range" id="zoom" min="10" max="200" step="1" value="50">
+      </label>
+    </div>
+    <div class="timeline-scroll" id="tl-scroll">
+      <div class="timeline" id="timeline">
+        <div class="tl-ruler" id="tl-ruler"></div>
+        <div class="tl-track tl-clips" id="tl-clips"></div>
+        <div class="tl-track tl-texts" id="tl-texts"></div>
+        <div class="tl-track tl-audio" id="tl-audio"></div>
+        <div class="tl-playhead" id="tl-playhead"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" id="modal-body" role="dialog" aria-modal="true"></div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="media-pool" id="media-pool" aria-hidden="true"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
