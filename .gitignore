@@ -1,0 +1,20 @@
+# Never commit personal footage or exports — the editor works on local files only.
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.3gp
+*.heic
+*.heif
+*.jpg
+*.jpeg
+*.mp3
+*.m4a
+*.wav
+*.aac
+*.ogg
+*.flac
+.DS_Store
+_site/

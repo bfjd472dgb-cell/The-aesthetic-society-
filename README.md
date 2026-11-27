@@ -2,15 +2,34 @@
 
 A soft, aesthetic video editor that runs entirely in the browser. It's built for short vertical clips (Reels / TikTok), but feed, square and landscape formats work too. Your files never leave your device, and there's nothing to install or build.
 
-## Run it
+## Use it
 
-Open `index.html` in Chrome, Edge or Firefox. You can also serve the folder:
+**Live site: https://bfjd472dgb-cell.github.io/The-aesthetic-society-/**
+
+### On iPhone
+
+1. Open the link in **Safari**.
+2. Tap **Share**, then **Add to Home Screen**. Katie now opens full screen from her own icon.
+3. Tap **Add videos or photos** to pick clips from Photos.
+4. When an export finishes, tap **Save or share**, then **Save Video**, to put it in your camera roll.
+
+Keep the screen on and Safari in front while exporting. iOS pauses pages in the background.
+
+### Privacy
+
+The site is just the app's code. Videos, photos and music you add are opened **on your device** and never uploaded anywhere, so nothing you edit can end up on the website. The repository also ignores media files (`.gitignore`), and the deploy workflow publishes only an explicit list of app files. It fails if a video, photo or audio file ever slips in.
+
+### Run locally
+
+Open `index.html` in Chrome, Edge, Firefox or Safari. You can also serve the folder:
 
 ```sh
 python3 -m http.server 8000   # then visit http://localhost:8000
 ```
 
-Because it is a static site, it also works on GitHub Pages as is.
+### Deployment
+
+`.github/workflows/pages.yml` deploys to GitHub Pages on every push to the default branch (currently `claude/katie-video-editor-u5ez3j`, or `main` if you add one). It can also be run by hand from the Actions tab. In **Settings → Pages**, **Source** must be set to **GitHub Actions**.
 
 ## What it does
 
@@ -44,5 +63,6 @@ Everything is in plain HTML, CSS and JavaScript (`index.html`, `css/style.css`, 
 ## Limits
 
 - Export runs in real time, so a 30 s edit takes about 30 s to export.
-- Browsers without canvas filter support (some Safari versions) skip brightness, contrast and saturation; the app detects this and shows a note. Warmth, fade, grain and vignette still work.
+- On browsers without canvas filters (some Safari versions), brightness, contrast and saturation are approximated with blend modes. Colours can differ slightly from Chrome.
+- Reordering clips by dragging works on desktop. On iPhone, use **← Move / Move →** in the Clip tab instead.
 - The project isn't saved between sessions. Reloading the page starts fresh.

@@ -1,0 +1,49 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [claude/katie-video-editor-u5ez3j, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Publish an explicit allowlist of app files only, so nothing else in the
+      # repo (and never any video, photo or audio file) ends up on the site.
+      - name: Assemble site
+        run: |
+          mkdir _site
+          cp index.html manifest.webmanifest _site/
+          cp -r css js icons _site/
+          touch _site/.nojekyll
+
+      - name: Refuse to publish media files
+        run: |
+          media=$(find _site -type f \( -iname '*.mp4' -o -iname '*.mov' -o -iname '*.m4v' -o -iname '*.webm' \
+            -o -iname '*.mkv' -o -iname '*.avi' -o -iname '*.3gp' -o -iname '*.heic' -o -iname '*.heif' \
+            -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.mp3' -o -iname '*.m4a' \
+            -o -iname '*.wav' -o -iname '*.aac' -o -iname '*.ogg' -o -iname '*.flac' \))
+          if [ -n "$media" ]; then echo "::error::Media files found in site output:"; echo "$media"; exit 1; fi
+          echo "Publishing:"; find _site -type f | sort
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

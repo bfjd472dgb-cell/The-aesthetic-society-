@@ -116,6 +116,8 @@
   const ctx = canvas.getContext('2d');
   const bgCanvas = document.createElement('canvas');
   const bgCtx = bgCanvas.getContext('2d');
+  const tinyCanvas = document.createElement('canvas');
+  const tinyCtx = tinyCanvas.getContext('2d');
   const pool = $('#media-pool');
   const panel = $('#panel');
   const tlScroll = $('#tl-scroll');
@@ -129,7 +131,22 @@
   const timeLabel = $('#time');
   const playBtn = $('#btn-play');
 
-  const supportsFilter = 'filter' in ctx;
+  const supportsFilter = detectCanvasFilter();
+  function detectCanvasFilter() {
+    if (/[?&]nofilter\b/.test(location.search)) return false; // test hook
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 1;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      if (!('filter' in x)) return false;
+      x.filter = 'grayscale(1)';
+      x.fillStyle = '#f00';
+      x.fillRect(0, 0, 1, 1);
+      const d = x.getImageData(0, 0, 1, 1).data;
+      return Math.abs(d[0] - d[1]) < 16;
+    } catch { return false; }
+  }
+  const IS_SAFARI = /safari/i.test(navigator.userAgent) && !/chrome|chromium|crios|android/i.test(navigator.userAgent);
   let renderScale = PREVIEW_SCALE;
   let needsRender = true;
   let activeClip = null;
@@ -192,13 +209,24 @@
     if (!files.length) return;
     let added = 0;
     for (const f of files) {
-      if (f.type.startsWith('video/')) added += (await addVideo(f)) ? 1 : 0;
-      else if (f.type.startsWith('image/')) added += (await addImage(f)) ? 1 : 0;
-      else if (f.type.startsWith('audio/')) await setMusic(f);
+      const kind = fileKind(f);
+      if (kind === 'video') added += (await addVideo(f)) ? 1 : 0;
+      else if (kind === 'image') added += (await addImage(f)) ? 1 : 0;
+      else if (kind === 'audio') await setMusic(f);
       else toast(`Skipped ${f.name} — not a video, photo or audio file`);
     }
     if (added && !state.selClip) state.selClip = state.clips[0];
     refreshAll();
+  }
+
+  function fileKind(f) {
+    const t = (f.type || '').split('/')[0];
+    if (['video', 'image', 'audio'].includes(t)) return t;
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (['mp4', 'mov', 'm4v', 'webm', '3gp', 'mkv'].includes(ext)) return 'video';
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'avif'].includes(ext)) return 'image';
+    if (['mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'flac', 'opus'].includes(ext)) return 'audio';
+    return '';
   }
 
   async function addVideo(file) {
@@ -209,6 +237,7 @@
     v.setAttribute('playsinline', '');
     v.src = url;
     pool.appendChild(v);
+    v.load();
     const ok = await new Promise((res) => {
       v.addEventListener('loadedmetadata', () => res(true), { once: true });
       v.addEventListener('error', () => res(false), { once: true });
@@ -273,6 +302,7 @@
     a.preload = 'auto';
     a.src = url;
     pool.appendChild(a);
+    a.load();
     const ok = await new Promise((res) => {
       a.addEventListener('loadedmetadata', () => res(true), { once: true });
       a.addEventListener('error', () => res(false), { once: true });
@@ -379,12 +409,32 @@
   function play() {
     if (!state.clips.length) return;
     ensureAudio();
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    unlockMedia();
     if (state.time >= totalDuration() - 0.02) state.time = 0;
     state.playing = true;
     activeClip = null;
     playBtn.classList.add('is-playing');
     playBtn.setAttribute('aria-label', 'Pause');
+    syncMedia(); // start the current clip inside the tap itself (required on iOS)
+  }
+  // iOS Safari only lets a media element play unmuted if play() was first
+  // called during a user gesture. Touch every element once while we have one.
+  function unlockMedia() {
+    const els = new Set(state.clips.filter((c) => c.kind === 'video').map((c) => c.el));
+    if (state.music) els.add(state.music.el);
+    for (const el of els) {
+      if (el._unlocked) continue;
+      el._unlocked = true;
+      const t = el.currentTime;
+      const wasMuted = el.muted;
+      el.muted = true;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => {});
+      el.pause();
+      el.muted = wasMuted;
+      try { el.currentTime = t; } catch { /* ignore */ }
+    }
   }
   function pause() {
     state.playing = false;
@@ -535,13 +585,26 @@
           bgCtx.filter = supportsFilter ? 'blur(3px)' : 'none';
           const bw = bgCanvas.width, bh = bgCanvas.height;
           const s = Math.max(bw / sw, bh / sh) * 1.15;
-          bgCtx.drawImage(el, (bw - sw * s) / 2, (bh - sh * s) / 2, sw * s, sh * s);
+          if (supportsFilter) {
+            bgCtx.drawImage(el, (bw - sw * s) / 2, (bh - sh * s) / 2, sw * s, sh * s);
+          } else {
+            // No canvas blur: shrink hard, then scale back up for a soft, smooth backdrop.
+            const tw = tinyCanvas.width = Math.max(4, Math.round(bw / 5));
+            const th = tinyCanvas.height = Math.max(4, Math.round(bh / 5));
+            const ts = Math.max(tw / sw, th / sh) * 1.15;
+            tinyCtx.drawImage(el, (tw - sw * ts) / 2, (th - sh * ts) / 2, sw * ts, sh * ts);
+            bgCtx.imageSmoothingQuality = 'high';
+            bgCtx.drawImage(tinyCanvas, 0, 0, bw, bh);
+          }
           if (supportsFilter) ctx.filter = `${filter} brightness(0.72)`;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(bgCanvas, 0, 0, W, H);
+          if (!supportsFilter) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(0, 0, W, H); }
         }
         if (supportsFilter) ctx.filter = filter;
         drawFit(el, sw, sh, W, H, state.fit === 'cover' ? 'cover' : 'contain', zoom);
         if (supportsFilter) ctx.filter = 'none';
+        else emulateFilter(W, H);
       }
       applyLook(W, H);
 
@@ -571,11 +634,6 @@
   function applyLook(W, H) {
     const L = state.look;
     ctx.save();
-    if (!supportsFilter && L.saturation < 0.05) {
-      ctx.globalCompositeOperation = 'saturation';
-      ctx.fillStyle = '#808080';
-      ctx.fillRect(0, 0, W, H);
-    }
     if (L.warmth) {
       ctx.globalCompositeOperation = 'soft-light';
       ctx.globalAlpha = Math.min(1, Math.abs(L.warmth) * 0.6);
@@ -607,6 +665,43 @@
       ctx.translate(-ox, -oy);
       ctx.scale(2, 2);
       ctx.fillRect(0, 0, (W + 512) / 2, (H + 512) / 2);
+    }
+    ctx.restore();
+  }
+
+  // Approximates brightness / contrast / saturation with blend modes, for
+  // browsers (some Safari versions) that ignore ctx.filter.
+  function emulateFilter(W, H) {
+    const L = state.look;
+    ctx.save();
+    if (L.saturation < 0.99) {
+      ctx.globalCompositeOperation = 'saturation';
+      ctx.globalAlpha = clamp(1 - L.saturation, 0, 1);
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (L.contrast < 0.99) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = clamp(1 - L.contrast, 0, 1);
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, W, H);
+    } else if (L.contrast > 1.01) {
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = clamp((L.contrast - 1) * 1.6, 0, 1);
+      ctx.drawImage(canvas, 0, 0, W, H);
+    }
+    if (L.brightness < 0.99) {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 1;
+      const v = Math.round(255 * clamp(L.brightness, 0, 1));
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(0, 0, W, H);
+    } else if (L.brightness > 1.01) {
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = 1;
+      const v = Math.round(255 * clamp(L.brightness - 1, 0, 1) * 0.8);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(0, 0, W, H);
     }
     ctx.restore();
   }
@@ -768,6 +863,7 @@
     for (const s of [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300]) if (s >= minSec) return s;
     return 600;
   }
+  const LANE_H = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 34 : 26;
   function renderTimeline() {
     const px = state.zoom;
     const total = totalDuration();
@@ -800,10 +896,10 @@
       if (lane < 0) { lane = lanes.length; lanes.push(0); }
       lanes[lane] = t.end;
       const sel = t === state.selText ? ' is-selected' : '';
-      return `<div class="tl-text${sel}" data-id="${t.id}" style="left:${t.start * px}px;width:${Math.max(10, (t.end - t.start) * px)}px;top:${lane * 26}px">
+      return `<div class="tl-text${sel}" data-id="${t.id}" style="left:${t.start * px}px;width:${Math.max(10, (t.end - t.start) * px)}px;top:${lane * LANE_H}px">
         <span class="h l" data-h="l"></span>${esc(t.text.split('\n')[0] || ' ')}<span class="h r" data-h="r"></span></div>`;
     });
-    tlTexts.style.height = `${Math.max(1, lanes.length) * 26}px`;
+    tlTexts.style.height = `${Math.max(1, lanes.length) * LANE_H}px`;
     tlTexts.innerHTML = rows.join('') || '<div class="tl-empty">Text overlays — press “+ Text”</div>';
 
     tlAudio.innerHTML = state.music
@@ -943,7 +1039,7 @@
             <input type="range" id="s-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${L[k]}">
             <output id="o-${k}">${showVal(k, L[k])}</output>
           </div>`).join('')}
-        ${supportsFilter ? '' : '<p class="hint">This browser can’t apply brightness / contrast / saturation to canvas — use Chrome, Edge or Firefox for the full look.</p>'}
+        ${supportsFilter ? '' : '<p class="hint">This browser uses a lighter-weight approximation for brightness, contrast and saturation, so colours may differ slightly from desktop Chrome.</p>'}
       </div>
       <div class="section">
         <h3>Framing</h3>
@@ -1265,7 +1361,8 @@
 
   function pickMime() {
     if (!window.MediaRecorder) return null;
-    return MIME_CANDIDATES.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    const list = IS_SAFARI ? ['video/mp4', ...MIME_CANDIDATES] : MIME_CANDIDATES;
+    return list.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) || '';
   }
 
   async function startExport() {
@@ -1277,16 +1374,17 @@
       return;
     }
     pause();
+    ensureAudio();
+    if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    unlockMedia();
     showModal(`<h2>Exporting…</h2>
-      <p class="muted">Your edit is playing through once to record it. Keep this tab open and visible.</p>
+      <p class="muted">Your edit is playing through once to record it. Keep this tab open and the screen on.</p>
       <div class="progress"><div id="ex-bar"></div></div>
       <p class="muted" id="ex-label">Preparing…</p>
       <div class="modal-actions"><button class="btn" id="ex-cancel">Cancel</button></div>`, { closable: false });
     $('#ex-cancel').addEventListener('click', cancelExport);
 
     try { await document.fonts.ready; } catch { /* ignore */ }
-    ensureAudio();
-    if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
 
     renderScale = 1;
     applyCanvasSize();
@@ -1362,14 +1460,26 @@
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const name = `katie-edit-${stamp}.${ext}`;
     const mb = (blob.size / 1048576).toFixed(1);
+    let shareFile = null;
+    try {
+      const f = new File([blob], name, { type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) shareFile = f;
+    } catch { /* File constructor or canShare unavailable */ }
     showModal(`<h2>Your video is ready ✦</h2>
       <video src="${lastExportUrl}" controls playsinline></video>
       <p class="muted">${ext.toUpperCase()} · ${ASPECTS[state.aspect].w}×${ASPECTS[state.aspect].h} · ${mb} MB</p>
-      ${ext === 'webm' ? '<p class="hint">Your browser saves WebM. Most apps accept it; for iPhone camera roll, convert to MP4 or export from Chrome on a recent version.</p>' : ''}
+      ${ext === 'webm' ? '<p class="hint">Your browser saves WebM. Most apps accept it; for the iPhone camera roll, export from Safari or a recent Chrome to get MP4.</p>' : ''}
+      ${shareFile ? '<p class="hint">On iPhone, tap “Save or share” and choose “Save Video” to put it in Photos.</p>' : ''}
       <div class="modal-actions">
-        <a class="btn btn-primary" id="ex-dl" href="${lastExportUrl}" download="${name}">Download</a>
+        ${shareFile ? '<button class="btn btn-primary" id="ex-share">Save or share</button>' : ''}
+        <a class="btn${shareFile ? '' : ' btn-primary'}" id="ex-dl" href="${lastExportUrl}" download="${name}">Download</a>
         <button class="btn" data-close>Back to editing</button>
       </div>`);
+    if (shareFile) {
+      $('#ex-share').addEventListener('click', () => {
+        navigator.share({ files: [shareFile], title: 'katie edit' }).catch(() => {});
+      });
+    }
     window.__lastExport = { size: blob.size, type, name }; // handy for automated checks
   }
 
@@ -1466,6 +1576,10 @@
   window.addEventListener('resize', () => renderTimeline());
 
   // ------------------------------------------------------------------- boot
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+    $('#empty-title').textContent = 'Add videos or photos';
+    $('#empty-sub').hidden = true;
+  }
   applyCanvasSize();
   refreshAll();
   requestAnimationFrame(tick);
