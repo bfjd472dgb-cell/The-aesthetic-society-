@@ -1,0 +1,148 @@
+{
+  "id": "the_aesthetic_society",
+  "name": "The Aesthetic Society",
+  "enabled": true,
+  "description": "Luxury editorial medical-education brand: champagne, taupe, cream, black and gold.",
+  "audience": "public_marketing",
+  "content_types": {
+    "educational": {
+      "label": "Educational video",
+      "style": "Clinical, clean and informative. Calm pacing; let explanations breathe.",
+      "grade": "clinical_clean",
+      "pace": "measured",
+      "default_duration": 45
+    },
+    "course_promotion": {
+      "label": "Course promotion",
+      "style": "Premium, aspirational and editorial. Strong hook, one clear CTA, no hard sell.",
+      "grade": "society_editorial",
+      "pace": "brisk",
+      "default_duration": 30
+    },
+    "launch_campaign": {
+      "label": "Launch campaign",
+      "style": "Premium and anticipatory. Elegant title card, confident delivery, waitlist-style CTA.",
+      "grade": "champagne",
+      "pace": "brisk",
+      "default_duration": 30
+    },
+    "talking_to_camera": {
+      "label": "Talking to camera",
+      "style": "Personal, confident and approachable. Tight cuts on pauses, no distracting graphics.",
+      "grade": "founder_cinematic",
+      "pace": "brisk",
+      "default_duration": 45
+    },
+    "behind_the_scenes": {
+      "label": "Behind the scenes",
+      "style": "Authentic, documentary feel. Natural moments, light captions.",
+      "grade": "documentary",
+      "pace": "measured",
+      "default_duration": 30
+    },
+    "student_testimonial": {
+      "label": "Student testimonial",
+      "style": "Authentic and documentary. Let the student speak; keep their own words; never add claims they did not make.",
+      "grade": "documentary",
+      "pace": "measured",
+      "default_duration": 45
+    },
+    "training_video": {
+      "label": "Training video",
+      "style": "Clear and authoritative. Clean framing, informative labels, steady pacing.",
+      "grade": "clinical_clean",
+      "pace": "measured",
+      "default_duration": 60
+    },
+    "complications_education": {
+      "label": "Complications education",
+      "style": "Serious, clear and authoritative. No music or very subtle music, no playful animation.",
+      "grade": "serious_clear",
+      "pace": "measured",
+      "default_duration": 60
+    }
+  },
+  "grades": {
+    "society_editorial": { "label": "Society Editorial", "contrast": 0.96, "brightness": 0.01, "saturation": 0.95, "gamma": 1.0, "warmth": 0.18, "fade": 0.06, "vignette": 0.15, "grain": 0.05 },
+    "clinical_clean":    { "label": "Clinical Clean",    "contrast": 1.0,  "brightness": 0.015, "saturation": 0.97, "gamma": 1.0, "warmth": 0.04, "fade": 0.0,  "vignette": 0.05, "grain": 0.0 },
+    "founder_cinematic": { "label": "Founder Cinematic", "contrast": 0.97, "brightness": 0.0,  "saturation": 0.92, "gamma": 1.0, "warmth": 0.24, "fade": 0.1,  "vignette": 0.3,  "grain": 0.08 },
+    "serious_clear":     { "label": "Serious & Clear",   "contrast": 1.03, "brightness": 0.0,  "saturation": 0.86, "gamma": 1.0, "warmth": 0.0,  "fade": 0.03, "vignette": 0.2,  "grain": 0.03 },
+    "documentary":       { "label": "Documentary",       "contrast": 0.98, "brightness": 0.005,"saturation": 0.94, "gamma": 1.0, "warmth": 0.1,  "fade": 0.05, "vignette": 0.1,  "grain": 0.12 },
+    "champagne":         { "label": "Champagne",         "contrast": 0.95, "brightness": 0.02, "saturation": 0.95, "gamma": 1.0, "warmth": 0.34, "fade": 0.08, "vignette": 0.18, "grain": 0.05 }
+  },
+  "typography": {
+    "caption_font": "Inter",
+    "caption_weight_bold": false,
+    "caption_size": 58,
+    "emphasis_font": "Playfair Display",
+    "emphasis_italic": true,
+    "title_font": "Playfair Display",
+    "title_size": 92,
+    "label_font": "Inter",
+    "label_size": 40,
+    "label_spacing": 6
+  },
+  "colours": {
+    "ivory": "#F8F4EE",
+    "cream": "#EFE6D8",
+    "champagne": "#C8A96A",
+    "gold": "#B8944F",
+    "taupe": "#8B7B6E",
+    "black": "#1A1715",
+    "caption": "#F8F4EE",
+    "caption_unspoken_alpha": 0.45,
+    "emphasis": "#C8A96A",
+    "title": "#F8F4EE",
+    "label": "#C8A96A",
+    "shadow": "#000000"
+  },
+  "captions": {
+    "max_words": 5,
+    "max_seconds": 2.2,
+    "position_y": 0.7,
+    "karaoke": true
+  },
+  "pacing": {
+    "measured": { "max_pause": 0.55, "lead_in": 0.12, "tail": 0.18 },
+    "brisk":    { "max_pause": 0.35, "lead_in": 0.08, "tail": 0.12 }
+  },
+  "transitions": {
+    "allowed": ["cut", "fade"],
+    "fade_seconds": 0.2,
+    "guidance": "Mostly straight cuts. Use a soft fade only between distinct sections, at most two or three per video."
+  },
+  "logo": { "position": "tr", "width": 0.16, "opacity": 0.92 },
+  "music": {
+    "moods": ["warm piano", "minimal ambient", "soft cinematic strings", "understated modern electronic", "light acoustic"],
+    "avoid": "Busy beats, vocals that compete with speech, trending meme sounds, anything playful for clinical or complications content.",
+    "volume": 0.16
+  },
+  "cta_examples": [
+    "Join the waitlist — link in bio",
+    "Follow for more education that goes beyond the injection",
+    "Send us a message to learn more",
+    "Save this for later"
+  ],
+  "compliance": {
+    "terms_review": [
+      { "pattern": "\\b(botox|botulinum|toxin|btx|azzalure|bocouture|dysport|xeomin)\\b", "issue": "Names a prescription-only medicine. Public-facing marketing must not promote POMs; frame as practitioner education and get advertising review." },
+      { "pattern": "\\b(guarantee[ds]?|guaranteed)\\b", "issue": "Guarantee language: never promise outcomes, careers or results." },
+      { "pattern": "(earn|earning|income|salary|six[- ]figure|£\\s?\\d)", "issue": "Earnings or money claim: never promise income or employment; verify any price before publishing." },
+      { "pattern": "\\b(accredit\\w*|cpd|certified|certificate|qualif\\w*)\\b", "issue": "Accreditation / qualification wording: verify it is accurate, and never imply a certificate gives legal eligibility to practise." },
+      { "pattern": "\\b(prescri\\w*)\\b", "issue": "Prescribing mentioned: prescribing support must never be presented as automatic or as allowing independent prescribing." },
+      { "pattern": "\\b(before\\s*(and|&)\\s*after|results)\\b", "issue": "Results / before-and-after reference: must not mislead; needs consent and advertising review." },
+      { "pattern": "\\b(anyone can|no experience needed|no qualifications)\\b", "issue": "Eligibility claim: interest in aesthetics is not eligibility for injectable training; never invent entry criteria." }
+    ],
+    "rules": [
+      "Never fabricate medical or clinical information, qualifications, credentials, prices, accreditation, certification, dates or entry requirements.",
+      "Never create misleading treatment claims or before-and-after imagery.",
+      "Never promise guaranteed career outcomes, earnings or employment.",
+      "Never imply a training certificate automatically provides legal eligibility to practise.",
+      "Never promote prescription-only medicines to the general public.",
+      "Prescribing support from Nurse Claire is an additional support pathway, never automatic.",
+      "Patient-identifiable footage and clinical material are excluded from this system for now; flag any shot that may show a patient or treatment with severity 'block'.",
+      "Clearly distinguish introductory education from professional eligibility and practical training requirements.",
+      "A disclaimer does not make otherwise prohibited advertising acceptable."
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "nurse_katie_injectables",
+  "name": "Nurse Katie Injectables",
+  "enabled": false,
+  "disabled_reason": "Brand assets, tone of voice and a clinic-specific compliance review are needed before this profile can be used.",
+  "description": "Placeholder. Separate brand, separate compliance rules — nothing is shared with The Aesthetic Society profile.",
+  "audience": "public_marketing",
+  "content_types": {},
+  "grades": {},
+  "typography": {},
+  "colours": {},
+  "captions": {},
+  "pacing": {},
+  "transitions": { "allowed": ["cut"] },
+  "logo": {},
+  "music": {},
+  "cta_examples": [],
+  "compliance": { "terms_review": [], "rules": [] }
+}

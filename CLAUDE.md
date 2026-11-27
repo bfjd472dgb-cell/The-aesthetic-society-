@@ -1,6 +1,6 @@
 # The Aesthetic Society: project instructions
 
-This repo contains the **Katie Video Editor**: a static, on-device video editor (`index.html`, `css/`, `js/app.js`), deployed to GitHub Pages by `.github/workflows/pages.yml`. It is used to produce social video for **The Aesthetic Society**, a premium UK medical aesthetics education academy.
+This repo contains the **Katie Video Editor**: a static, on-device video editor (`index.html`, `css/`, `js/app.js`), deployed to GitHub Pages by `.github/workflows/pages.yml`, and the **AI Studio**: `studio.html` + `js/studio.js` talking to the processing server in `server/` (FastAPI + FFmpeg + local Whisper + Claude planner; see `docs/ai-studio.md`). It is used to produce social video for **The Aesthetic Society**, a premium UK medical aesthetics education academy.
 
 ## Always follow the brand brief
 
@@ -21,6 +21,9 @@ Never commit or publish user footage, photos, audio or exports. `.gitignore` exc
 
 ## Code notes
 
-- No build step and no dependencies. Keep it that way unless asked.
+- AI Studio server: `server/app/` — `planner.py` (Claude, structured edit plan), `timeline.py` (word-snapped cuts, pause/filler removal), `render.py` (FFmpeg, cached pieces), `captions.py` (ASS), `budget.py` (spend guard), `jobs.py` (worker, retention). Brand profiles live in `server/app/profiles/<id>/` and must stay separate — never share grades, briefs or compliance rules between profiles.
+- Run `cd server && python -m pytest -q tests` after server changes (no network or AI spend needed).
+- Never raise spending limits, change the model, or enable a disabled profile without the user asking.
+- Front end (`index.html`, `studio.html`): no build step and no dependencies. Keep it that way unless asked.
 - Must work on iPhone Safari: start media and audio inside user gestures (`unlockMedia`), keep the canvas-filter fallback (`emulateFilter`), and use 16px form fields on mobile.
 - Brand grades live in `PRESETS`, typography in `TEXT_STYLES`, and colours in `TEXT_COLORS` / `BOX_COLORS` in `js/app.js`.

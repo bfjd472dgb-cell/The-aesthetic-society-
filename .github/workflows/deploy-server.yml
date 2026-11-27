@@ -1,0 +1,68 @@
+name: Deploy AI Studio server (manual)
+
+# Runs ONLY when started by hand from the Actions tab — nothing is created or billed until you do.
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   FLY_API_TOKEN          Fly.io deploy token
+#   ANTHROPIC_API_KEY      Claude API key (from a Console workspace with a spend limit)
+#   STUDIO_ACCESS_CODE     long random code you type into the studio page (32+ characters)
+#   STUDIO_SIGNING_SECRET  another long random string (signs private video links)
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Fly.io app name (must be unique on Fly)"
+        required: true
+        default: "katie-ai-studio"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      APP: ${{ inputs.app_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Check secrets are present
+        run: |
+          for s in FLY_API_TOKEN ANTHROPIC_API_KEY STUDIO_ACCESS_CODE STUDIO_SIGNING_SECRET; do
+            if [ -z "${!s}" ]; then echo "::error::Missing repository secret $s"; exit 1; fi
+          done
+          if [ ${#STUDIO_ACCESS_CODE} -lt 32 ]; then echo "::error::STUDIO_ACCESS_CODE must be at least 32 characters"; exit 1; fi
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STUDIO_ACCESS_CODE: ${{ secrets.STUDIO_ACCESS_CODE }}
+          STUDIO_SIGNING_SECRET: ${{ secrets.STUDIO_SIGNING_SECRET }}
+
+      - name: Create app and storage (first run only)
+        run: |
+          flyctl apps list --json | grep -q "\"Name\": *\"$APP\"" || flyctl apps create "$APP"
+          if [ "$(flyctl volumes list -a "$APP" --json | grep -c '"name": *"studio_data"')" = "0" ]; then
+            flyctl volumes create studio_data -a "$APP" --region lhr --size 20 --yes
+          fi
+
+      - name: Set secrets
+        run: |
+          flyctl secrets set --stage -a "$APP" \
+            ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" ACCESS_TOKEN="$STUDIO_ACCESS_CODE" SIGNING_SECRET="$STUDIO_SIGNING_SECRET"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STUDIO_ACCESS_CODE: ${{ secrets.STUDIO_ACCESS_CODE }}
+          STUDIO_SIGNING_SECRET: ${{ secrets.STUDIO_SIGNING_SECRET }}
+
+      - name: Deploy (London, one machine, stops when idle)
+        run: |
+          flyctl deploy -a "$APP" --remote-only --ha=false --yes
+          flyctl scale count 1 -a "$APP" --yes
+          echo "Server address: https://$APP.fly.dev" >> "$GITHUB_STEP_SUMMARY"

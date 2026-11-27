@@ -28,7 +28,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html manifest.webmanifest _site/
+          cp index.html studio.html manifest.webmanifest _site/
           cp -r css js icons _site/
           touch _site/.nojekyll
 

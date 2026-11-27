@@ -18,3 +18,7 @@
 *.flac
 .DS_Store
 _site/
+server/data/
+server/.env
+__pycache__/
+.pytest_cache/

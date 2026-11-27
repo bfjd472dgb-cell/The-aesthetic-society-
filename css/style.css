@@ -110,7 +110,8 @@ select:focus, input:focus-visible, textarea:focus, button:focus-visible {
 .btn-danger { color: #a14a3f; }
 .logo-thumb { width: 36px; height: 36px; object-fit: contain; background: #1a1715; border-radius: 8px; padding: 4px; }
 .btn-block { width: 100%; }
-a.btn { text-decoration: none; display: inline-block; }
+a.btn { text-decoration: none; display: inline-block; color: inherit; }
+a.btn-primary { color: var(--accent-ink); }
 
 /* ---------- workspace ---------- */
 .workspace {

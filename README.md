@@ -54,6 +54,12 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 | ← / → | Step one frame (hold Shift for 1 s) |
 | Home / End | Jump to start / end |
 
+## AI Studio (automated editing)
+
+`studio.html` + `server/`: upload raw iPhone footage, describe the Reel in plain English ("Create a 30-second luxury educational Reel with subtitles and cinematic colour grading"), and get an AI-edited draft to preview, revise, approve and export, with or without licensed music. The AI chooses the moments, the order, the hook, the titles, the grade and the music. Code removes pauses and filler words, snaps the cuts, writes the captions and renders at 1080×1920.
+
+Architecture, costs, spending limits, setup and privacy are in [`docs/ai-studio.md`](docs/ai-studio.md). Nothing paid runs until the server is deployed by hand.
+
 ## Brand brief
 
 The Aesthetic Society's permanent video and brand instructions live in [`docs/brand-guidelines.md`](docs/brand-guidelines.md). That file includes a table mapping each content type to a preset and text styles.
